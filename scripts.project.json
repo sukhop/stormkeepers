@@ -1,0 +1,47 @@
+{
+  "name": "Stormkeepers scripts",
+  "tree": {
+    "$className": "DataModel",
+    "$ignoreUnknownInstances": true,
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "$ignoreUnknownInstances": true,
+      "Rules": {
+        "$path": "src/shared/Rules.lua"
+      },
+      "Interface": {
+        "$path": "src/shared/Interface.lua"
+      },
+      "SkyHUD": {
+        "$path": "src/shared/SkyHUD.lua"
+      },
+      "Skin": {
+        "$path": "src/shared/Skin.lua"
+      },
+      "Presentation": {
+        "$path": "src/shared/Presentation.lua"
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "$ignoreUnknownInstances": true,
+      "Keeper": {
+        "$path": "src/server/Keeper.server.lua"
+      },
+      "Profiles": {
+        "$path": "src/server/Profiles.lua"
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "$ignoreUnknownInstances": true,
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "$ignoreUnknownInstances": true,
+        "Flight": {
+          "$path": "src/client/Flight.client.lua"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "RBX1276": "src/shared/Rules.lua",
+  "RBX20537": "src/shared/Interface.lua",
+  "RBX20538": "src/shared/SkyHUD.lua",
+  "RBX20539": "src/shared/Skin.lua",
+  "RBX20540": "src/shared/Presentation.lua",
+  "RBX1277": "src/server/Keeper.server.lua",
+  "RBX20536": "src/server/Profiles.lua",
+  "RBX1278": "src/client/Flight.client.lua",
+  "RBX2": "assets/worlds/Tidegarden.rbxmx",
+  "RBX439": "assets/worlds/EmberSpires.rbxmx",
+  "RBX852": "assets/worlds/AuroraCrown.rbxmx",
+  "RBX65577": "assets/worlds/Skyport.rbxmx",
+  "RBX19349": "assets/art/Art.rbxmx",
+  "RBX19508": "assets/ui/MainHUD.rbxmx",
+  "RBX20508": "assets/ui/FlightButtons.rbxmx",
+  "RBX67181": "assets/ui/ConsoleArt.rbxmx"
+}

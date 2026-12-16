@@ -1,0 +1,271 @@
+<roblox version="4">
+  <External>null</External>
+  <External>nil</External>
+  <Item class="Workspace" referent="RBX1">
+    <Properties>
+      <string name="Name">Workspace</string>
+      <bool name="StreamingEnabled">false</bool>
+      <Ref name="CurrentCamera">RBX10001</Ref>
+      <Vector3 name="GlobalWind">
+        <X>10</X>
+        <Y>0</Y>
+        <Z>3</Z>
+      </Vector3>
+    </Properties>
+    <Item class="Model" referent="RBX2"/>
+    <Item class="Model" referent="RBX439"/>
+    <Item class="Model" referent="RBX852"/>
+    <Item class="SpawnLocation" referent="RBX1265">
+      <Properties>
+        <string name="Name">Landing</string>
+        <CoordinateFrame name="CFrame">
+          <X>0</X>
+          <Y>0.5</Y>
+          <Z>5</Z>
+          <R00>1.0</R00>
+          <R01>-0.0</R01>
+          <R02>0.0</R02>
+          <R10>0.0</R10>
+          <R11>1.0</R11>
+          <R12>0</R12>
+          <R20>-0.0</R20>
+          <R21>0.0</R21>
+          <R22>1.0</R22>
+        </CoordinateFrame>
+        <Vector3 name="size">
+          <X>5</X>
+          <Y>1</Y>
+          <Z>5</Z>
+        </Vector3>
+        <bool name="Anchored">true</bool>
+        <bool name="Neutral">true</bool>
+        <float name="Transparency">1</float>
+        <bool name="CanCollide">false</bool>
+        <float name="Duration">0</float>
+      </Properties>
+    </Item>
+    <Item class="Camera" referent="RBX10001">
+      <Properties>
+        <string name="Name">Camera</string>
+        <CoordinateFrame name="CFrame">
+          <X>-32.0</X>
+          <Y>19.0</Y>
+          <Z>38.0</Z>
+          <R00>0.8547875</R00>
+          <R01>0.1231286</R01>
+          <R02>-0.5041604</R02>
+          <R10>-0.0</R10>
+          <R11>0.9714482</R11>
+          <R12>0.2372519</R12>
+          <R20>0.5189781</R20>
+          <R21>-0.2028</R21>
+          <R22>0.8303818</R22>
+        </CoordinateFrame>
+        <CoordinateFrame name="Focus">
+          <X>2.0</X>
+          <Y>3.0</Y>
+          <Z>-18.0</Z>
+          <R00>1.0</R00>
+          <R01>0.0</R01>
+          <R02>0.0</R02>
+          <R10>0.0</R10>
+          <R11>1.0</R11>
+          <R12>0.0</R12>
+          <R20>0.0</R20>
+          <R21>0.0</R21>
+          <R22>1.0</R22>
+        </CoordinateFrame>
+        <float name="FieldOfView">65</float>
+      </Properties>
+    </Item>
+    <Item class="Model" referent="RBX65577"/>
+  </Item>
+  <Item class="Lighting" referent="RBX1266">
+    <Properties>
+      <string name="Name">Lighting</string>
+      <bool name="GlobalShadows">true</bool>
+      <float name="Brightness">2.35</float>
+      <float name="ExposureCompensation">0.02</float>
+      <float name="ShadowSoftness">0.45</float>
+      <Color3 name="Ambient">
+        <R>0.3411765</R>
+        <G>0.3882353</G>
+        <B>0.5176471</B>
+      </Color3>
+      <Color3 name="OutdoorAmbient">
+        <R>0.5882353</R>
+        <G>0.6313725</G>
+        <B>0.7490196</B>
+      </Color3>
+      <string name="TimeOfDay">09:30:00</string>
+      <float name="GeographicLatitude">27</float>
+      <float name="EnvironmentDiffuseScale">0.62</float>
+      <float name="EnvironmentSpecularScale">0.56</float>
+      <token name="Technology">4</token>
+      <token name="LightingStyle">0</token>
+      <bool name="PrioritizeLightingQuality">true</bool>
+    </Properties>
+    <Item class="Atmosphere" referent="RBX1267">
+      <Properties>
+        <string name="Name">Atmosphere</string>
+        <float name="Density">0.323</float>
+        <float name="Haze">1.81</float>
+        <float name="Glare">0.16</float>
+        <Color3 name="Color">
+          <R>0.7372549</R>
+          <G>0.9019608</G>
+          <B>0.9529412</B>
+        </Color3>
+        <Color3 name="Decay">
+          <R>0.3960784</R>
+          <G>0.5176471</G>
+          <B>0.6705882</B>
+        </Color3>
+      </Properties>
+    </Item>
+    <Item class="BloomEffect" referent="RBX1268">
+      <Properties>
+        <string name="Name">BloomEffect</string>
+        <float name="Intensity">0.28</float>
+        <float name="Size">22</float>
+        <float name="Threshold">1.18</float>
+      </Properties>
+    </Item>
+    <Item class="SunRaysEffect" referent="RBX1269">
+      <Properties>
+        <string name="Name">SunRaysEffect</string>
+        <float name="Intensity">0.038</float>
+      </Properties>
+    </Item>
+    <Item class="ColorCorrectionEffect" referent="RBX1270">
+      <Properties>
+        <string name="Name">ColorCorrectionEffect</string>
+        <float name="Contrast">0.065</float>
+        <float name="Saturation">0.09</float>
+      </Properties>
+    </Item>
+    <Item class="Sky" referent="RBX67387">
+      <Properties>
+        <string name="Name">Sunrise</string>
+        <bool name="CelestialBodiesShown">true</bool>
+        <int name="StarCount">3000</int>
+        <float name="SunAngularSize">13</float>
+        <float name="MoonAngularSize">15</float>
+      </Properties>
+    </Item>
+  </Item>
+  <Item class="ReplicatedStorage" referent="RBX1271">
+    <Properties>
+      <string name="Name">ReplicatedStorage</string>
+    </Properties>
+    <Item class="RemoteEvent" referent="RBX1272">
+      <Properties>
+        <string name="Name">Storm</string>
+      </Properties>
+    </Item>
+    <Item class="ModuleScript" referent="RBX1276">
+      <Properties>
+        <string name="Name">Rules</string>
+        <ProtectedString name="Source"/>
+      </Properties>
+    </Item>
+    <Item class="Folder" referent="RBX19349"/>
+    <Item class="ScreenGui" referent="RBX19508"/>
+    <Item class="Folder" referent="RBX20508"/>
+    <Item class="ModuleScript" referent="RBX20537">
+      <Properties>
+        <string name="Name">Interface</string>
+        <ProtectedString name="Source"/>
+      </Properties>
+    </Item>
+    <Item class="ModuleScript" referent="RBX20538">
+      <Properties>
+        <string name="Name">SkyHUD</string>
+        <ProtectedString name="Source"/>
+      </Properties>
+    </Item>
+    <Item class="ModuleScript" referent="RBX20539">
+      <Properties>
+        <string name="Name">Skin</string>
+        <ProtectedString name="Source"/>
+      </Properties>
+    </Item>
+    <Item class="ModuleScript" referent="RBX20540">
+      <Properties>
+        <string name="Name">Presentation</string>
+        <ProtectedString name="Source"/>
+      </Properties>
+    </Item>
+    <Item class="StringValue" referent="RBX37255">
+      <Properties>
+        <string name="Name">Release</string>
+        <string name="Value">Stormkeepers / Sunrise / 5</string>
+      </Properties>
+    </Item>
+    <Item class="Folder" referent="RBX67181"/>
+  </Item>
+  <Item class="ServerScriptService" referent="RBX1273">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Script" referent="RBX1277">
+      <Properties>
+        <string name="Name">Keeper</string>
+        <ProtectedString name="Source"/>
+      </Properties>
+    </Item>
+    <Item class="ModuleScript" referent="RBX20536">
+      <Properties>
+        <string name="Name">Profiles</string>
+        <ProtectedString name="Source"/>
+      </Properties>
+    </Item>
+    <Item class="IntValue" referent="RBX67388">
+      <Properties>
+        <string name="Name">OwnerUserId</string>
+        <int64 name="Value">0</int64>
+      </Properties>
+    </Item>
+  </Item>
+  <Item class="StarterPlayer" referent="RBX1274">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="RBX1275">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+      <Item class="LocalScript" referent="RBX1278">
+        <Properties>
+          <string name="Name">Flight</string>
+          <ProtectedString name="Source"/>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="ServerStorage" referent="RBX19503">
+    <Properties>
+      <string name="Name">ServerStorage</string>
+    </Properties>
+    <Item class="Folder" referent="RBX19504">
+      <Properties>
+        <string name="Name">TreeModels</string>
+      </Properties>
+      <Item class="Folder" referent="RBX19505">
+        <Properties>
+          <string name="Name">Tidegarden</string>
+        </Properties>
+      </Item>
+      <Item class="Folder" referent="RBX19506">
+        <Properties>
+          <string name="Name">Ember Spires</string>
+        </Properties>
+      </Item>
+      <Item class="Folder" referent="RBX19507">
+        <Properties>
+          <string name="Name">Aurora Crown</string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+</roblox>

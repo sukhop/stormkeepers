@@ -1,0 +1,1077 @@
+<roblox version="4">
+  <External>null</External>
+  <External>nil</External>
+  <Item class="Folder" referent="RBX20508">
+    <Properties>
+      <string name="Name">FlightButtons</string>
+    </Properties>
+    <Item class="TextButton" referent="RBX20509">
+      <Properties>
+        <bool name="Active">true</bool>
+        <Vector2 name="AnchorPoint">
+          <X>0.5</X>
+          <Y>0.5</Y>
+        </Vector2>
+        <bool name="AutoButtonColor">false</bool>
+        <bool name="AutoLocalize">true</bool>
+        <token name="AutomaticSize">0</token>
+        <Color3 name="BackgroundColor3">
+          <R>1.0</R>
+          <G>1.0</G>
+          <B>1.0</B>
+        </Color3>
+        <float name="BackgroundTransparency">1.0</float>
+        <Color3 name="BorderColor3">
+          <R>0.0</R>
+          <G>0.0</G>
+          <B>0.0</B>
+        </Color3>
+        <token name="BorderMode">0</token>
+        <int name="BorderSizePixel">0</int>
+        <bool name="ClipsDescendants">false</bool>
+        <Font name="FontFace">
+          <Family>
+            <url>rbxasset://fonts/families/SourceSansPro.json</url>
+          </Family>
+          <Weight>400</Weight>
+          <Style>Normal</Style>
+          <CachedFaceId>
+            <url>rbxasset://fonts/SourceSansPro-Regular.ttf</url>
+          </CachedFaceId>
+        </Font>
+        <bool name="Interactable">true</bool>
+        <int name="LayoutOrder">0</int>
+        <float name="LineHeight">1.0</float>
+        <int name="MaxVisibleGraphemes">-1</int>
+        <bool name="Modal">false</bool>
+        <UDim2 name="Position">
+          <XS>0.0</XS>
+          <XO>0</XO>
+          <YS>0.0</YS>
+          <YO>0</YO>
+        </UDim2>
+        <bool name="RichText">false</bool>
+        <float name="Rotation">0.0</float>
+        <bool name="Selectable">true</bool>
+        <token name="SelectionBehaviorDown">0</token>
+        <token name="SelectionBehaviorLeft">0</token>
+        <token name="SelectionBehaviorRight">0</token>
+        <token name="SelectionBehaviorUp">0</token>
+        <int name="SelectionOrder">0</int>
+        <UDim2 name="Size">
+          <XS>1.0</XS>
+          <XO>0</XO>
+          <YS>0.22</YS>
+          <YO>0</YO>
+        </UDim2>
+        <token name="SizeConstraint">0</token>
+        <token name="Style">0</token>
+        <string name="Text"/>
+        <Color3 name="TextColor3">
+          <R>0.0</R>
+          <G>0.0</G>
+          <B>0.0</B>
+        </Color3>
+        <token name="TextDirection">0</token>
+        <bool name="TextScaled">false</bool>
+        <float name="TextSize">14.0</float>
+        <Color3 name="TextStrokeColor3">
+          <R>0.0</R>
+          <G>0.0</G>
+          <B>0.0</B>
+        </Color3>
+        <float name="TextStrokeTransparency">1.0</float>
+        <float name="TextTransparency">0.0</float>
+        <token name="TextTruncate">0</token>
+        <bool name="TextWrapped">false</bool>
+        <token name="TextXAlignment">2</token>
+        <token name="TextYAlignment">1</token>
+        <bool name="Visible">true</bool>
+        <int name="ZIndex">1</int>
+        <string name="Name">Play</string>
+      </Properties>
+      <Item class="TextLabel" referent="RBX20510">
+        <Properties>
+          <string name="Name">TextLabel</string>
+          <bool name="Active">false</bool>
+          <Vector2 name="AnchorPoint">
+            <X>0.5</X>
+            <Y>0.5</Y>
+          </Vector2>
+          <bool name="AutoLocalize">true</bool>
+          <token name="AutomaticSize">0</token>
+          <Color3 name="BackgroundColor3">
+            <R>1.0</R>
+            <G>1.0</G>
+            <B>1.0</B>
+          </Color3>
+          <float name="BackgroundTransparency">1.0</float>
+          <Color3 name="BorderColor3">
+            <R>0.0</R>
+            <G>0.0</G>
+            <B>0.0</B>
+          </Color3>
+          <token name="BorderMode">0</token>
+          <int name="BorderSizePixel">0</int>
+          <bool name="ClipsDescendants">false</bool>
+          <Font name="FontFace">
+            <Family>
+              <url>rbxasset://fonts/families/Montserrat.json</url>
+            </Family>
+            <Weight>900</Weight>
+            <Style>Normal</Style>
+          </Font>
+          <bool name="Interactable">true</bool>
+          <int name="LayoutOrder">0</int>
+          <float name="LineHeight">1.0</float>
+          <int name="MaxVisibleGraphemes">-1</int>
+          <UDim2 name="Position">
+            <XS>0.5</XS>
+            <XO>0</XO>
+            <YS>0.5</YS>
+            <YO>0</YO>
+          </UDim2>
+          <bool name="RichText">false</bool>
+          <float name="Rotation">0.0</float>
+          <bool name="Selectable">false</bool>
+          <token name="SelectionBehaviorDown">0</token>
+          <token name="SelectionBehaviorLeft">0</token>
+          <token name="SelectionBehaviorRight">0</token>
+          <token name="SelectionBehaviorUp">0</token>
+          <int name="SelectionOrder">0</int>
+          <UDim2 name="Size">
+            <XS>0.86</XS>
+            <XO>0</XO>
+            <YS>0.62</YS>
+            <YO>0</YO>
+          </UDim2>
+          <token name="SizeConstraint">0</token>
+          <string name="Text">PLAY</string>
+          <Color3 name="TextColor3">
+            <R>1.0</R>
+            <G>1.0</G>
+            <B>1.0</B>
+          </Color3>
+          <token name="TextDirection">0</token>
+          <bool name="TextScaled">true</bool>
+          <float name="TextSize">14.0</float>
+          <Color3 name="TextStrokeColor3">
+            <R>0.0</R>
+            <G>0.0</G>
+            <B>0.0</B>
+          </Color3>
+          <float name="TextStrokeTransparency">1.0</float>
+          <float name="TextTransparency">0.0</float>
+          <token name="TextTruncate">0</token>
+          <bool name="TextWrapped">true</bool>
+          <token name="TextXAlignment">2</token>
+          <token name="TextYAlignment">1</token>
+          <bool name="Visible">true</bool>
+          <int name="ZIndex">3</int>
+        </Properties>
+        <Item class="UIStroke" referent="RBX20511">
+          <Properties>
+            <string name="Name">UIStroke</string>
+            <token name="ApplyStrokeMode">0</token>
+            <UDim name="BorderOffset">
+              <S>0.0</S>
+              <O>0</O>
+            </UDim>
+            <token name="BorderStrokePosition">0</token>
+            <Color3 name="Color">
+              <R>0.0</R>
+              <G>0.0</G>
+              <B>0.0</B>
+            </Color3>
+            <bool name="Enabled">true</bool>
+            <token name="LineJoinMode">0</token>
+            <token name="StrokeSizingMode">0</token>
+            <float name="Thickness">3.0</float>
+            <float name="Transparency">0.0</float>
+            <int name="ZIndex">1</int>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="ImageLabel" referent="RBX20512">
+        <Properties>
+          <string name="Name">Face</string>
+          <bool name="Active">false</bool>
+          <Vector2 name="AnchorPoint">
+            <X>0.0</X>
+            <Y>0.0</Y>
+          </Vector2>
+          <bool name="AutoLocalize">true</bool>
+          <token name="AutomaticSize">0</token>
+          <Color3 name="BackgroundColor3">
+            <R>1.0</R>
+            <G>1.0</G>
+            <B>1.0</B>
+          </Color3>
+          <float name="BackgroundTransparency">0.0</float>
+          <Color3 name="BorderColor3">
+            <R>0.1058824</R>
+            <G>0.1647059</G>
+            <B>0.2078431</B>
+          </Color3>
+          <token name="BorderMode">0</token>
+          <int name="BorderSizePixel">0</int>
+          <bool name="ClipsDescendants">false</bool>
+          <Color3 name="ImageColor3">
+            <R>1.0</R>
+            <G>1.0</G>
+            <B>1.0</B>
+          </Color3>
+          <Content name="Image">
+            <url>rbxassetid://6927295847</url>
+          </Content>
+          <Vector2 name="ImageRectOffset">
+            <X>0.0</X>
+            <Y>0.0</Y>
+          </Vector2>
+          <Vector2 name="ImageRectSize">
+            <X>0.0</X>
+            <Y>0.0</Y>
+          </Vector2>
+          <float name="ImageTransparency">0.46</float>
+          <bool name="Interactable">true</bool>
+          <int name="LayoutOrder">0</int>
+          <UDim2 name="Position">
+            <XS>0.0</XS>
+            <XO>0</XO>
+            <YS>0.0</YS>
+            <YO>0</YO>
+          </UDim2>
+          <token name="ResampleMode">0</token>
+          <float name="Rotation">0.0</float>
+          <token name="ScaleType">2</token>
+          <bool name="Selectable">false</bool>
+          <token name="SelectionBehaviorDown">0</token>
+          <token name="SelectionBehaviorLeft">0</token>
+          <token name="SelectionBehaviorRight">0</token>
+          <token name="SelectionBehaviorUp">0</token>
+          <int name="SelectionOrder">0</int>
+          <UDim2 name="Size">
+            <XS>1.0</XS>
+            <XO>0</XO>
+            <YS>1.0</YS>
+            <YO>0</YO>
+          </UDim2>
+          <token name="SizeConstraint">0</token>
+          <Rect2D name="SliceCenter">
+            <min>
+              <X>0.0</X>
+              <Y>0.0</Y>
+            </min>
+            <max>
+              <X>0.0</X>
+              <Y>0.0</Y>
+            </max>
+          </Rect2D>
+          <float name="SliceScale">1.0</float>
+          <UDim2 name="TileSize">
+            <XS>0.0</XS>
+            <XO>46</XO>
+            <YS>0.0</YS>
+            <YO>46</YO>
+          </UDim2>
+          <bool name="Visible">true</bool>
+          <int name="ZIndex">1</int>
+        </Properties>
+        <Item class="UIGradient" referent="RBX20513">
+          <Properties>
+            <string name="Name">Fill</string>
+            <ColorSequence name="Color">0.0 0.4705882 1.0 0.4705882 0.0 1.0 0.0784314 0.6666667 0.2352941 0.0 </ColorSequence>
+            <bool name="Enabled">true</bool>
+            <Vector2 name="Offset">
+              <X>0.0</X>
+              <Y>0.0</Y>
+            </Vector2>
+            <float name="Rotation">90.0</float>
+            <float name="Scale">1.0</float>
+            <token name="TileMode">0</token>
+            <NumberSequence name="Transparency">0.0 0.0 0.0 1.0 0.0 0.0 </NumberSequence>
+            <token name="Type">0</token>
+          </Properties>
+        </Item>
+        <Item class="UIStroke" referent="RBX20514">
+          <Properties>
+            <string name="Name">InnerStroke</string>
+            <token name="ApplyStrokeMode">1</token>
+            <UDim name="BorderOffset">
+              <S>0.0</S>
+              <O>0</O>
+            </UDim>
+            <token name="BorderStrokePosition">2</token>
+            <Color3 name="Color">
+              <R>1.0</R>
+              <G>1.0</G>
+              <B>1.0</B>
+            </Color3>
+            <bool name="Enabled">true</bool>
+            <token name="LineJoinMode">0</token>
+            <token name="StrokeSizingMode">0</token>
+            <float name="Thickness">3.0</float>
+            <float name="Transparency">0.0</float>
+            <int name="ZIndex">1</int>
+          </Properties>
+          <Item class="UIGradient" referent="RBX20515">
+            <Properties>
+              <string name="Name">Spin</string>
+              <ColorSequence name="Color">0.0 0.0784314 0.6666667 0.2352941 0.0 0.5 0.8235294 1.0 0.8235294 0.0 1.0 0.0784314 0.6666667 0.2352941 0.0 </ColorSequence>
+              <bool name="Enabled">true</bool>
+              <Vector2 name="Offset">
+                <X>0.0</X>
+                <Y>0.0</Y>
+              </Vector2>
+              <float name="Rotation">0.0</float>
+              <float name="Scale">1.0</float>
+              <token name="TileMode">0</token>
+              <NumberSequence name="Transparency">0.0 0.0 0.0 1.0 0.0 0.0 </NumberSequence>
+              <token name="Type">0</token>
+            </Properties>
+          </Item>
+        </Item>
+      </Item>
+      <Item class="UIStroke" referent="RBX20516">
+        <Properties>
+          <string name="Name">OuterStroke</string>
+          <token name="ApplyStrokeMode">1</token>
+          <UDim name="BorderOffset">
+            <S>0.0</S>
+            <O>0</O>
+          </UDim>
+          <token name="BorderStrokePosition">0</token>
+          <Color3 name="Color">
+            <R>0.0</R>
+            <G>0.0</G>
+            <B>0.0</B>
+          </Color3>
+          <bool name="Enabled">true</bool>
+          <token name="LineJoinMode">0</token>
+          <token name="StrokeSizingMode">0</token>
+          <float name="Thickness">3.0</float>
+          <float name="Transparency">0.0</float>
+          <int name="ZIndex">1</int>
+        </Properties>
+      </Item>
+      <Item class="UIScale" referent="RBX20517">
+        <Properties>
+          <string name="Name">Pop</string>
+          <float name="Scale">1.0</float>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="TextButton" referent="RBX20518">
+      <Properties>
+        <bool name="Active">true</bool>
+        <Vector2 name="AnchorPoint">
+          <X>0.5</X>
+          <Y>0.5</Y>
+        </Vector2>
+        <bool name="AutoButtonColor">false</bool>
+        <bool name="AutoLocalize">true</bool>
+        <token name="AutomaticSize">0</token>
+        <Color3 name="BackgroundColor3">
+          <R>1.0</R>
+          <G>1.0</G>
+          <B>1.0</B>
+        </Color3>
+        <float name="BackgroundTransparency">1.0</float>
+        <Color3 name="BorderColor3">
+          <R>0.0</R>
+          <G>0.0</G>
+          <B>0.0</B>
+        </Color3>
+        <token name="BorderMode">0</token>
+        <int name="BorderSizePixel">0</int>
+        <bool name="ClipsDescendants">false</bool>
+        <Font name="FontFace">
+          <Family>
+            <url>rbxasset://fonts/families/SourceSansPro.json</url>
+          </Family>
+          <Weight>400</Weight>
+          <Style>Normal</Style>
+          <CachedFaceId>
+            <url>rbxasset://fonts/SourceSansPro-Regular.ttf</url>
+          </CachedFaceId>
+        </Font>
+        <bool name="Interactable">true</bool>
+        <int name="LayoutOrder">0</int>
+        <float name="LineHeight">1.0</float>
+        <int name="MaxVisibleGraphemes">-1</int>
+        <bool name="Modal">false</bool>
+        <UDim2 name="Position">
+          <XS>0.0</XS>
+          <XO>0</XO>
+          <YS>0.0</YS>
+          <YO>0</YO>
+        </UDim2>
+        <bool name="RichText">false</bool>
+        <float name="Rotation">0.0</float>
+        <bool name="Selectable">true</bool>
+        <token name="SelectionBehaviorDown">0</token>
+        <token name="SelectionBehaviorLeft">0</token>
+        <token name="SelectionBehaviorRight">0</token>
+        <token name="SelectionBehaviorUp">0</token>
+        <int name="SelectionOrder">0</int>
+        <UDim2 name="Size">
+          <XS>1.0</XS>
+          <XO>0</XO>
+          <YS>0.22</YS>
+          <YO>0</YO>
+        </UDim2>
+        <token name="SizeConstraint">0</token>
+        <token name="Style">0</token>
+        <string name="Text"/>
+        <Color3 name="TextColor3">
+          <R>0.0</R>
+          <G>0.0</G>
+          <B>0.0</B>
+        </Color3>
+        <token name="TextDirection">0</token>
+        <bool name="TextScaled">false</bool>
+        <float name="TextSize">14.0</float>
+        <Color3 name="TextStrokeColor3">
+          <R>0.0</R>
+          <G>0.0</G>
+          <B>0.0</B>
+        </Color3>
+        <float name="TextStrokeTransparency">1.0</float>
+        <float name="TextTransparency">0.0</float>
+        <token name="TextTruncate">0</token>
+        <bool name="TextWrapped">false</bool>
+        <token name="TextXAlignment">2</token>
+        <token name="TextYAlignment">1</token>
+        <bool name="Visible">true</bool>
+        <int name="ZIndex">1</int>
+        <string name="Name">Settings</string>
+      </Properties>
+      <Item class="TextLabel" referent="RBX20519">
+        <Properties>
+          <string name="Name">TextLabel</string>
+          <bool name="Active">false</bool>
+          <Vector2 name="AnchorPoint">
+            <X>0.5</X>
+            <Y>0.5</Y>
+          </Vector2>
+          <bool name="AutoLocalize">true</bool>
+          <token name="AutomaticSize">0</token>
+          <Color3 name="BackgroundColor3">
+            <R>1.0</R>
+            <G>1.0</G>
+            <B>1.0</B>
+          </Color3>
+          <float name="BackgroundTransparency">1.0</float>
+          <Color3 name="BorderColor3">
+            <R>0.0</R>
+            <G>0.0</G>
+            <B>0.0</B>
+          </Color3>
+          <token name="BorderMode">0</token>
+          <int name="BorderSizePixel">0</int>
+          <bool name="ClipsDescendants">false</bool>
+          <Font name="FontFace">
+            <Family>
+              <url>rbxasset://fonts/families/Montserrat.json</url>
+            </Family>
+            <Weight>900</Weight>
+            <Style>Normal</Style>
+          </Font>
+          <bool name="Interactable">true</bool>
+          <int name="LayoutOrder">0</int>
+          <float name="LineHeight">1.0</float>
+          <int name="MaxVisibleGraphemes">-1</int>
+          <UDim2 name="Position">
+            <XS>0.5</XS>
+            <XO>0</XO>
+            <YS>0.5</YS>
+            <YO>0</YO>
+          </UDim2>
+          <bool name="RichText">false</bool>
+          <float name="Rotation">0.0</float>
+          <bool name="Selectable">false</bool>
+          <token name="SelectionBehaviorDown">0</token>
+          <token name="SelectionBehaviorLeft">0</token>
+          <token name="SelectionBehaviorRight">0</token>
+          <token name="SelectionBehaviorUp">0</token>
+          <int name="SelectionOrder">0</int>
+          <UDim2 name="Size">
+            <XS>0.86</XS>
+            <XO>0</XO>
+            <YS>0.62</YS>
+            <YO>0</YO>
+          </UDim2>
+          <token name="SizeConstraint">0</token>
+          <string name="Text">SETTINGS</string>
+          <Color3 name="TextColor3">
+            <R>1.0</R>
+            <G>1.0</G>
+            <B>1.0</B>
+          </Color3>
+          <token name="TextDirection">0</token>
+          <bool name="TextScaled">true</bool>
+          <float name="TextSize">14.0</float>
+          <Color3 name="TextStrokeColor3">
+            <R>0.0</R>
+            <G>0.0</G>
+            <B>0.0</B>
+          </Color3>
+          <float name="TextStrokeTransparency">1.0</float>
+          <float name="TextTransparency">0.0</float>
+          <token name="TextTruncate">0</token>
+          <bool name="TextWrapped">true</bool>
+          <token name="TextXAlignment">2</token>
+          <token name="TextYAlignment">1</token>
+          <bool name="Visible">true</bool>
+          <int name="ZIndex">3</int>
+        </Properties>
+        <Item class="UIStroke" referent="RBX20520">
+          <Properties>
+            <string name="Name">UIStroke</string>
+            <token name="ApplyStrokeMode">0</token>
+            <UDim name="BorderOffset">
+              <S>0.0</S>
+              <O>0</O>
+            </UDim>
+            <token name="BorderStrokePosition">0</token>
+            <Color3 name="Color">
+              <R>0.0</R>
+              <G>0.0</G>
+              <B>0.0</B>
+            </Color3>
+            <bool name="Enabled">true</bool>
+            <token name="LineJoinMode">0</token>
+            <token name="StrokeSizingMode">0</token>
+            <float name="Thickness">3.0</float>
+            <float name="Transparency">0.0</float>
+            <int name="ZIndex">1</int>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="ImageLabel" referent="RBX20521">
+        <Properties>
+          <string name="Name">Face</string>
+          <bool name="Active">false</bool>
+          <Vector2 name="AnchorPoint">
+            <X>0.0</X>
+            <Y>0.0</Y>
+          </Vector2>
+          <bool name="AutoLocalize">true</bool>
+          <token name="AutomaticSize">0</token>
+          <Color3 name="BackgroundColor3">
+            <R>1.0</R>
+            <G>1.0</G>
+            <B>1.0</B>
+          </Color3>
+          <float name="BackgroundTransparency">0.0</float>
+          <Color3 name="BorderColor3">
+            <R>0.1058824</R>
+            <G>0.1647059</G>
+            <B>0.2078431</B>
+          </Color3>
+          <token name="BorderMode">0</token>
+          <int name="BorderSizePixel">0</int>
+          <bool name="ClipsDescendants">false</bool>
+          <Color3 name="ImageColor3">
+            <R>1.0</R>
+            <G>1.0</G>
+            <B>1.0</B>
+          </Color3>
+          <Content name="Image">
+            <url>rbxassetid://6927295847</url>
+          </Content>
+          <Vector2 name="ImageRectOffset">
+            <X>0.0</X>
+            <Y>0.0</Y>
+          </Vector2>
+          <Vector2 name="ImageRectSize">
+            <X>0.0</X>
+            <Y>0.0</Y>
+          </Vector2>
+          <float name="ImageTransparency">0.46</float>
+          <bool name="Interactable">true</bool>
+          <int name="LayoutOrder">0</int>
+          <UDim2 name="Position">
+            <XS>0.0</XS>
+            <XO>0</XO>
+            <YS>0.0</YS>
+            <YO>0</YO>
+          </UDim2>
+          <token name="ResampleMode">0</token>
+          <float name="Rotation">0.0</float>
+          <token name="ScaleType">2</token>
+          <bool name="Selectable">false</bool>
+          <token name="SelectionBehaviorDown">0</token>
+          <token name="SelectionBehaviorLeft">0</token>
+          <token name="SelectionBehaviorRight">0</token>
+          <token name="SelectionBehaviorUp">0</token>
+          <int name="SelectionOrder">0</int>
+          <UDim2 name="Size">
+            <XS>1.0</XS>
+            <XO>0</XO>
+            <YS>1.0</YS>
+            <YO>0</YO>
+          </UDim2>
+          <token name="SizeConstraint">0</token>
+          <Rect2D name="SliceCenter">
+            <min>
+              <X>0.0</X>
+              <Y>0.0</Y>
+            </min>
+            <max>
+              <X>0.0</X>
+              <Y>0.0</Y>
+            </max>
+          </Rect2D>
+          <float name="SliceScale">1.0</float>
+          <UDim2 name="TileSize">
+            <XS>0.0</XS>
+            <XO>46</XO>
+            <YS>0.0</YS>
+            <YO>46</YO>
+          </UDim2>
+          <bool name="Visible">true</bool>
+          <int name="ZIndex">1</int>
+        </Properties>
+        <Item class="UIGradient" referent="RBX20522">
+          <Properties>
+            <string name="Name">Fill</string>
+            <ColorSequence name="Color">0.0 0.4078431 0.854902 1.0 0.0 1.0 0.0588235 0.2509804 0.6784314 0.0 </ColorSequence>
+            <bool name="Enabled">true</bool>
+            <Vector2 name="Offset">
+              <X>0.0</X>
+              <Y>0.0</Y>
+            </Vector2>
+            <float name="Rotation">90.0</float>
+            <float name="Scale">1.0</float>
+            <token name="TileMode">0</token>
+            <NumberSequence name="Transparency">0.0 0.0 0.0 1.0 0.0 0.0 </NumberSequence>
+            <token name="Type">0</token>
+          </Properties>
+        </Item>
+        <Item class="UIStroke" referent="RBX20523">
+          <Properties>
+            <string name="Name">InnerStroke</string>
+            <token name="ApplyStrokeMode">1</token>
+            <UDim name="BorderOffset">
+              <S>0.0</S>
+              <O>0</O>
+            </UDim>
+            <token name="BorderStrokePosition">2</token>
+            <Color3 name="Color">
+              <R>1.0</R>
+              <G>1.0</G>
+              <B>1.0</B>
+            </Color3>
+            <bool name="Enabled">true</bool>
+            <token name="LineJoinMode">0</token>
+            <token name="StrokeSizingMode">0</token>
+            <float name="Thickness">3.0</float>
+            <float name="Transparency">0.0</float>
+            <int name="ZIndex">1</int>
+          </Properties>
+          <Item class="UIGradient" referent="RBX20524">
+            <Properties>
+              <string name="Name">Spin</string>
+              <ColorSequence name="Color">0.0 0.0588235 0.2509804 0.6784314 0.0 0.5 0.8823529 0.9803922 1.0 0.0 1.0 0.0588235 0.2509804 0.6784314 0.0 </ColorSequence>
+              <bool name="Enabled">true</bool>
+              <Vector2 name="Offset">
+                <X>0.0</X>
+                <Y>0.0</Y>
+              </Vector2>
+              <float name="Rotation">0.0</float>
+              <float name="Scale">1.0</float>
+              <token name="TileMode">0</token>
+              <NumberSequence name="Transparency">0.0 0.0 0.0 1.0 0.0 0.0 </NumberSequence>
+              <token name="Type">0</token>
+            </Properties>
+          </Item>
+        </Item>
+      </Item>
+      <Item class="UIStroke" referent="RBX20525">
+        <Properties>
+          <string name="Name">OuterStroke</string>
+          <token name="ApplyStrokeMode">1</token>
+          <UDim name="BorderOffset">
+            <S>0.0</S>
+            <O>0</O>
+          </UDim>
+          <token name="BorderStrokePosition">0</token>
+          <Color3 name="Color">
+            <R>0.0</R>
+            <G>0.0</G>
+            <B>0.0</B>
+          </Color3>
+          <bool name="Enabled">true</bool>
+          <token name="LineJoinMode">0</token>
+          <token name="StrokeSizingMode">0</token>
+          <float name="Thickness">3.0</float>
+          <float name="Transparency">0.0</float>
+          <int name="ZIndex">1</int>
+        </Properties>
+      </Item>
+      <Item class="UIScale" referent="RBX20526">
+        <Properties>
+          <string name="Name">Pop</string>
+          <float name="Scale">1.0</float>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="TextButton" referent="RBX20527">
+      <Properties>
+        <bool name="Active">true</bool>
+        <Vector2 name="AnchorPoint">
+          <X>0.5</X>
+          <Y>0.5</Y>
+        </Vector2>
+        <bool name="AutoButtonColor">false</bool>
+        <bool name="AutoLocalize">true</bool>
+        <token name="AutomaticSize">0</token>
+        <Color3 name="BackgroundColor3">
+          <R>1.0</R>
+          <G>1.0</G>
+          <B>1.0</B>
+        </Color3>
+        <float name="BackgroundTransparency">1.0</float>
+        <Color3 name="BorderColor3">
+          <R>0.0</R>
+          <G>0.0</G>
+          <B>0.0</B>
+        </Color3>
+        <token name="BorderMode">0</token>
+        <int name="BorderSizePixel">0</int>
+        <bool name="ClipsDescendants">false</bool>
+        <Font name="FontFace">
+          <Family>
+            <url>rbxasset://fonts/families/SourceSansPro.json</url>
+          </Family>
+          <Weight>400</Weight>
+          <Style>Normal</Style>
+          <CachedFaceId>
+            <url>rbxasset://fonts/SourceSansPro-Regular.ttf</url>
+          </CachedFaceId>
+        </Font>
+        <bool name="Interactable">true</bool>
+        <int name="LayoutOrder">0</int>
+        <float name="LineHeight">1.0</float>
+        <int name="MaxVisibleGraphemes">-1</int>
+        <bool name="Modal">false</bool>
+        <UDim2 name="Position">
+          <XS>0.0</XS>
+          <XO>0</XO>
+          <YS>0.0</YS>
+          <YO>0</YO>
+        </UDim2>
+        <bool name="RichText">false</bool>
+        <float name="Rotation">0.0</float>
+        <bool name="Selectable">true</bool>
+        <token name="SelectionBehaviorDown">0</token>
+        <token name="SelectionBehaviorLeft">0</token>
+        <token name="SelectionBehaviorRight">0</token>
+        <token name="SelectionBehaviorUp">0</token>
+        <int name="SelectionOrder">0</int>
+        <UDim2 name="Size">
+          <XS>1.0</XS>
+          <XO>0</XO>
+          <YS>0.22</YS>
+          <YO>0</YO>
+        </UDim2>
+        <token name="SizeConstraint">0</token>
+        <token name="Style">0</token>
+        <string name="Text"/>
+        <Color3 name="TextColor3">
+          <R>0.0</R>
+          <G>0.0</G>
+          <B>0.0</B>
+        </Color3>
+        <token name="TextDirection">0</token>
+        <bool name="TextScaled">false</bool>
+        <float name="TextSize">14.0</float>
+        <Color3 name="TextStrokeColor3">
+          <R>0.0</R>
+          <G>0.0</G>
+          <B>0.0</B>
+        </Color3>
+        <float name="TextStrokeTransparency">1.0</float>
+        <float name="TextTransparency">0.0</float>
+        <token name="TextTruncate">0</token>
+        <bool name="TextWrapped">false</bool>
+        <token name="TextXAlignment">2</token>
+        <token name="TextYAlignment">1</token>
+        <bool name="Visible">true</bool>
+        <int name="ZIndex">1</int>
+        <string name="Name">Credits</string>
+      </Properties>
+      <Item class="TextLabel" referent="RBX20528">
+        <Properties>
+          <string name="Name">TextLabel</string>
+          <bool name="Active">false</bool>
+          <Vector2 name="AnchorPoint">
+            <X>0.5</X>
+            <Y>0.5</Y>
+          </Vector2>
+          <bool name="AutoLocalize">true</bool>
+          <token name="AutomaticSize">0</token>
+          <Color3 name="BackgroundColor3">
+            <R>1.0</R>
+            <G>1.0</G>
+            <B>1.0</B>
+          </Color3>
+          <float name="BackgroundTransparency">1.0</float>
+          <Color3 name="BorderColor3">
+            <R>0.0</R>
+            <G>0.0</G>
+            <B>0.0</B>
+          </Color3>
+          <token name="BorderMode">0</token>
+          <int name="BorderSizePixel">0</int>
+          <bool name="ClipsDescendants">false</bool>
+          <Font name="FontFace">
+            <Family>
+              <url>rbxasset://fonts/families/Montserrat.json</url>
+            </Family>
+            <Weight>900</Weight>
+            <Style>Normal</Style>
+          </Font>
+          <bool name="Interactable">true</bool>
+          <int name="LayoutOrder">0</int>
+          <float name="LineHeight">1.0</float>
+          <int name="MaxVisibleGraphemes">-1</int>
+          <UDim2 name="Position">
+            <XS>0.5</XS>
+            <XO>0</XO>
+            <YS>0.5</YS>
+            <YO>0</YO>
+          </UDim2>
+          <bool name="RichText">false</bool>
+          <float name="Rotation">0.0</float>
+          <bool name="Selectable">false</bool>
+          <token name="SelectionBehaviorDown">0</token>
+          <token name="SelectionBehaviorLeft">0</token>
+          <token name="SelectionBehaviorRight">0</token>
+          <token name="SelectionBehaviorUp">0</token>
+          <int name="SelectionOrder">0</int>
+          <UDim2 name="Size">
+            <XS>0.86</XS>
+            <XO>0</XO>
+            <YS>0.62</YS>
+            <YO>0</YO>
+          </UDim2>
+          <token name="SizeConstraint">0</token>
+          <string name="Text">CREDITS</string>
+          <Color3 name="TextColor3">
+            <R>1.0</R>
+            <G>1.0</G>
+            <B>1.0</B>
+          </Color3>
+          <token name="TextDirection">0</token>
+          <bool name="TextScaled">true</bool>
+          <float name="TextSize">61.0</float>
+          <Color3 name="TextStrokeColor3">
+            <R>0.0</R>
+            <G>0.0</G>
+            <B>0.0</B>
+          </Color3>
+          <float name="TextStrokeTransparency">1.0</float>
+          <float name="TextTransparency">0.0</float>
+          <token name="TextTruncate">0</token>
+          <bool name="TextWrapped">true</bool>
+          <token name="TextXAlignment">2</token>
+          <token name="TextYAlignment">1</token>
+          <bool name="Visible">true</bool>
+          <int name="ZIndex">3</int>
+        </Properties>
+        <Item class="UIStroke" referent="RBX20529">
+          <Properties>
+            <string name="Name">UIStroke</string>
+            <token name="ApplyStrokeMode">0</token>
+            <UDim name="BorderOffset">
+              <S>0.0</S>
+              <O>0</O>
+            </UDim>
+            <token name="BorderStrokePosition">0</token>
+            <Color3 name="Color">
+              <R>0.0</R>
+              <G>0.0</G>
+              <B>0.0</B>
+            </Color3>
+            <bool name="Enabled">true</bool>
+            <token name="LineJoinMode">0</token>
+            <token name="StrokeSizingMode">0</token>
+            <float name="Thickness">3.0</float>
+            <float name="Transparency">0.0</float>
+            <int name="ZIndex">1</int>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="ImageLabel" referent="RBX20530">
+        <Properties>
+          <string name="Name">Face</string>
+          <bool name="Active">false</bool>
+          <Vector2 name="AnchorPoint">
+            <X>0.0</X>
+            <Y>0.0</Y>
+          </Vector2>
+          <bool name="AutoLocalize">true</bool>
+          <token name="AutomaticSize">0</token>
+          <Color3 name="BackgroundColor3">
+            <R>1.0</R>
+            <G>1.0</G>
+            <B>1.0</B>
+          </Color3>
+          <float name="BackgroundTransparency">0.0</float>
+          <Color3 name="BorderColor3">
+            <R>0.1058824</R>
+            <G>0.1647059</G>
+            <B>0.2078431</B>
+          </Color3>
+          <token name="BorderMode">0</token>
+          <int name="BorderSizePixel">0</int>
+          <bool name="ClipsDescendants">false</bool>
+          <Color3 name="ImageColor3">
+            <R>1.0</R>
+            <G>1.0</G>
+            <B>1.0</B>
+          </Color3>
+          <Content name="Image">
+            <url>rbxassetid://6927295847</url>
+          </Content>
+          <Vector2 name="ImageRectOffset">
+            <X>0.0</X>
+            <Y>0.0</Y>
+          </Vector2>
+          <Vector2 name="ImageRectSize">
+            <X>0.0</X>
+            <Y>0.0</Y>
+          </Vector2>
+          <float name="ImageTransparency">0.46</float>
+          <bool name="Interactable">true</bool>
+          <int name="LayoutOrder">0</int>
+          <UDim2 name="Position">
+            <XS>0.0</XS>
+            <XO>0</XO>
+            <YS>0.0</YS>
+            <YO>0</YO>
+          </UDim2>
+          <token name="ResampleMode">0</token>
+          <float name="Rotation">0.0</float>
+          <token name="ScaleType">2</token>
+          <bool name="Selectable">false</bool>
+          <token name="SelectionBehaviorDown">0</token>
+          <token name="SelectionBehaviorLeft">0</token>
+          <token name="SelectionBehaviorRight">0</token>
+          <token name="SelectionBehaviorUp">0</token>
+          <int name="SelectionOrder">0</int>
+          <UDim2 name="Size">
+            <XS>1.0</XS>
+            <XO>0</XO>
+            <YS>1.0</YS>
+            <YO>0</YO>
+          </UDim2>
+          <token name="SizeConstraint">0</token>
+          <Rect2D name="SliceCenter">
+            <min>
+              <X>0.0</X>
+              <Y>0.0</Y>
+            </min>
+            <max>
+              <X>0.0</X>
+              <Y>0.0</Y>
+            </max>
+          </Rect2D>
+          <float name="SliceScale">1.0</float>
+          <UDim2 name="TileSize">
+            <XS>0.0</XS>
+            <XO>46</XO>
+            <YS>0.0</YS>
+            <YO>46</YO>
+          </UDim2>
+          <bool name="Visible">true</bool>
+          <int name="ZIndex">1</int>
+        </Properties>
+        <Item class="UIGradient" referent="RBX20531">
+          <Properties>
+            <string name="Name">Fill</string>
+            <ColorSequence name="Color">0.0 0.8235294 0.5490196 1.0 0.0 1.0 0.4313726 0.1176471 0.7843137 0.0 </ColorSequence>
+            <bool name="Enabled">true</bool>
+            <Vector2 name="Offset">
+              <X>0.0</X>
+              <Y>0.0</Y>
+            </Vector2>
+            <float name="Rotation">90.0</float>
+            <float name="Scale">1.0</float>
+            <token name="TileMode">0</token>
+            <NumberSequence name="Transparency">0.0 0.0 0.0 1.0 0.0 0.0 </NumberSequence>
+            <token name="Type">0</token>
+          </Properties>
+        </Item>
+        <Item class="UIStroke" referent="RBX20532">
+          <Properties>
+            <string name="Name">InnerStroke</string>
+            <token name="ApplyStrokeMode">1</token>
+            <UDim name="BorderOffset">
+              <S>0.0</S>
+              <O>0</O>
+            </UDim>
+            <token name="BorderStrokePosition">2</token>
+            <Color3 name="Color">
+              <R>1.0</R>
+              <G>1.0</G>
+              <B>1.0</B>
+            </Color3>
+            <bool name="Enabled">true</bool>
+            <token name="LineJoinMode">0</token>
+            <token name="StrokeSizingMode">0</token>
+            <float name="Thickness">3.0</float>
+            <float name="Transparency">0.0</float>
+            <int name="ZIndex">1</int>
+          </Properties>
+          <Item class="UIGradient" referent="RBX20533">
+            <Properties>
+              <string name="Name">Spin</string>
+              <ColorSequence name="Color">0.0 0.4313726 0.1176471 0.7843137 0.0 0.5 0.9411765 0.8627451 1.0 0.0 1.0 0.4313726 0.1176471 0.7843137 0.0 </ColorSequence>
+              <bool name="Enabled">true</bool>
+              <Vector2 name="Offset">
+                <X>0.0</X>
+                <Y>0.0</Y>
+              </Vector2>
+              <float name="Rotation">0.0</float>
+              <float name="Scale">1.0</float>
+              <token name="TileMode">0</token>
+              <NumberSequence name="Transparency">0.0 0.0 0.0 1.0 0.0 0.0 </NumberSequence>
+              <token name="Type">0</token>
+            </Properties>
+          </Item>
+        </Item>
+      </Item>
+      <Item class="UIStroke" referent="RBX20534">
+        <Properties>
+          <string name="Name">OuterStroke</string>
+          <token name="ApplyStrokeMode">1</token>
+          <UDim name="BorderOffset">
+            <S>0.0</S>
+            <O>0</O>
+          </UDim>
+          <token name="BorderStrokePosition">0</token>
+          <Color3 name="Color">
+            <R>0.0</R>
+            <G>0.0</G>
+            <B>0.0</B>
+          </Color3>
+          <bool name="Enabled">true</bool>
+          <token name="LineJoinMode">0</token>
+          <token name="StrokeSizingMode">0</token>
+          <float name="Thickness">3.0</float>
+          <float name="Transparency">0.0</float>
+          <int name="ZIndex">1</int>
+        </Properties>
+      </Item>
+      <Item class="UIScale" referent="RBX20535">
+        <Properties>
+          <string name="Name">Pop</string>
+          <float name="Scale">1.0</float>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+</roblox>

@@ -1,0 +1,4 @@
+*.lua text eol=lf
+*.xml text eol=lf
+*.rbxmx text eol=lf
+*.cmd text eol=crlf
