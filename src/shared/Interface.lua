@@ -5,6 +5,7 @@ local S=game:GetService("ReplicatedStorage")
 local R=require(S:WaitForChild("Rules"))
 local K=require(S:WaitForChild("Skin"))
 local Kit=require(S:WaitForChild("SkyHUD"))
+local SkillTree=require(S:WaitForChild("SkillTree"))
 local E=S:WaitForChild("Storm")
 local Input=game:GetService("UserInputService")
 local Gui=game:GetService("GuiService")
@@ -15,8 +16,8 @@ local white,gold,green,pink=C("FFFFFF"),C("FFED65"),C("9BFF71"),C("FF7183")
 local new,write,icon,group=K.new,K.write,K.icon,K.group
 local UI={}
 local d,charge,ending,page,book,body,preview,compact,portrait
-local open,close,resize,returnTo
-local focus,nav,roster,glints={},{},{},{}
+local open,close,resize,returnTo,visit
+local focus,roster,glints={},{},{}
 local clock,refreshAt,hideAt,spinAt=0,0,0,0
 local pending,bankUntil=nil,0
 local marked={}
@@ -48,7 +49,11 @@ end
 local hud=layer("Play",1)
 local lesson=layer("FirstFlight",2)
 gui:SetAttribute("Build","Sunrise 5")
-local shade=new(gui,"TextButton",{Name="Dim",Size=U(1,0,1,0),Visible=false,AutoButtonColor=false,Text="",BackgroundColor3=C("070521"),BackgroundTransparency=.39,BorderSizePixel=0,Selectable=false,ZIndex=6})
+-- The dimmer fills the physical screen while controls stay within the device safe area.
+local dimmer=new(P.PlayerGui,"ScreenGui",{Name="MenuShade",ResetOnSpawn=false,DisplayOrder=4,
+    ScreenInsets=Enum.ScreenInsets.None,ClipToDeviceSafeArea=false})
+local shade=new(dimmer,"TextButton",{Name="Dim",Size=U(1,0,1,0),Visible=false,AutoButtonColor=false,Text="",
+    BackgroundColor3=C("070521"),BackgroundTransparency=.36,BorderSizePixel=0,Selectable=false})
 local function box(parent,name,w,h)
     local a=group(parent,name,0,0,w,h,3)
     new(a,"UIScale",{Name="Fit",Scale=1})
@@ -57,48 +62,130 @@ end
 local function place(a,ax,ay,x,y,s)
     a.AnchorPoint=V(ax,ay) a.Position=U(ax,x,ay,y) a.Fit.Scale=s
 end
-local front=box(hud,"Satchel",225,67)
-local bag=K.plate(front,"Bag",0,0,225,67,"amber")
-icon(bag,"Gear",-6,-4,71)
-local count=write(bag,"Count",68,3,149,34,"",24,white,mid)
-local fill=K.meter(bag,68,41,142,13,green)
-local pulseRoot=box(hud,"Pulse",221,67)
-local pulseBox=K.plate(pulseRoot,"Timer",0,0,221,67,"violet")
-local pulseIcon=icon(pulseBox,"Pulse",4,4,51)
-local pulse=write(pulseBox,"Countdown",57,1,157,33,"",23,white,mid)
-local manta=write(pulseBox,"Manta",54,32,161,24,"",17,gold,mid)
-local goalRoot=box(hud,"Next",353,60)
-local banner=K.plate(goalRoot,"Target",0,0,353,60,"blue")
-local emblem=icon(banner,"Spark",4,1,53)
-local goal=write(banner,"Objective",58,1,286,51,"",24,white,mid)
+local function pill(parent,name,w,h)
+    local frame=new(parent,"Frame",{Name=name,Size=U(0,w,0,h),BackgroundColor3=C("11182D"),BackgroundTransparency=.13,BorderSizePixel=0})
+    new(frame,"UICorner",{CornerRadius=UDim.new(0,h/2)})
+    new(frame,"UIStroke",{Thickness=1.4,Color=C("BACFFF"),Transparency=.62})
+    return frame
+end
+local front=box(hud,"Satchel",165,43)
+local bag=pill(front,"Bag",165,43)
+icon(bag,"Gear",6,3,35)
+local count=write(bag,"Count",43,2,110,25,"",17,white,mid)
+local fill=K.meter(bag,48,29,99,5,green)
+local pulseRoot=box(hud,"Pulse",173,45)
+local pulseBox=pill(pulseRoot,"Timer",173,45)
+icon(pulseBox,"Pulse",7,6,32)
+local pulse=write(pulseBox,"Countdown",40,2,122,22,"",17,white,mid)
+local manta=write(pulseBox,"Manta",38,23,125,17,"",14,gold,mid)
+local goalRoot=box(hud,"Next",284,37)
+local banner=pill(goalRoot,"Target",284,37)
+local emblem=icon(banner,"Spark",7,4,29)
+local goal=write(banner,"Objective",40,3,232,30,"",17,white,mid)
 -- Keep a directional cue on screen even when the next target is behind the player.
 local route=box(gui,"Bearing",56,56)
 route.ZIndex=3 route.Visible=false
 local pointer=new(route,"ImageLabel",{Name="Pointer",Size=U(1,0,1,0),BackgroundTransparency=1,
     Image="rbxassetid://138607415074650",ScaleType=Enum.ScaleType.Fit,AnchorPoint=V(.5,.5),Position=U(.5,0,.5,0)})
-local menuRoot=box(hud,"GameMenu",189,65)
-local menu=K.tile(menuRoot,"Menu","Menu",0,0,189,65,"rainbow",function() open(d and d.trial and "Trials" or "Menu") end,true)
-local side=box(hud,"Travel",94,204)
-local gear=K.tile(side,"Gear","Gear",0,0,94,94,"amber",go("Gear"))
-local atlas=K.tile(side,"Atlas","Atlas",0,110,94,94,"violet",go("Atlas"))
-local mini=box(hud,"Coins",176,47)
-icon(mini,"Cash",0,4,36)
-local money=write(mini,"Amount",35,1,54,42,"0",22,green)
-icon(mini,"Gem",90,5,32)
-local pocketGems=write(mini,"Gems",123,1,53,42,"0",22,C("FF99E4"))
-local tipBox=box(gui,"Feedback",392,48)
+local function hint(tile,key)
+    local flag=K.surface(tile,"Key",tile.Size.X.Offset-18,-5,21,21,"FCFAFF","C2B9E4","332949",6,10)
+    write(flag,"Shortcut",0,0,21,21,key,14,C("30274A"),mid).TextOutline.Enabled=false
+end
+local function tab(parent,name,title,x,y,w,h,key,fn)
+    local tile=K.surface(parent,name.."Button",x,y,w,h,"323359","17192F","756FA6",14,4)
+    tile.AnchorPoint=V(.5,.5) tile.Position=U(0,x+w/2,0,y+h/2)
+    local pic=icon(tile,name,(w-h*.63)*.5,2,h*.63)
+    new(pic,"UIAspectRatioConstraint",{AspectRatio=1})
+    write(tile,"Label",2,h*.61,w-4,h*.35,title,15,white,mid)
+    if key then hint(tile,key) end
+    K.bind(tile,fn)
+    return tile
+end
+local menuRoot=box(hud,"GameMenu",490,72)
+local dock=K.surface(menuRoot,"Dock",0,0,490,72,"232448","100E22","878AC3",21)
+dock.BackgroundTransparency=.12
+local tabs={}
+for i,v in ipairs({{"Shop","Shop"},{"Gear","Gear"},{"Progress","Quests"},{"Pets","Pets"},{"Skills","Skills"}}) do
+    tabs[i]=tab(dock,v[1],v[2],7+(i-1)*96,5,91,62,tostring(i),go(v[1]))
+end
+local ready=K.surface(tabs[3],"Ready",0,-2,17,17,"FF9081","F03155","3D163F",9,12)
+write(ready,"Bang",0,0,17,17,"!",14,white,mid)
+local menu=K.action(menuRoot,"Leave","Leave",162,10,166,51,"rose",act("cancel"))
+local quick=box(hud,"Shortcuts",83,297)
+tab(quick,"Menu","More",0,0,82,66,"M",go("Menu"))
+local travel=tab(quick,"Skyport","Skyport",0,76,82,66,"V",function() visit() end)
+tab(quick,"Courses","Play",0,152,82,66,"U",go("Courses"))
+local fair=tab(quick,"Heist","Sky Fair",0,228,82,66,nil,act("course",5))
+local swap=tab(quick,"Spark","Sparks",0,228,82,66,"Y",act("switch"))
+local side=box(hud,"Travel",88,297)
+local ascend=tab(side,"Rebirth","Rebirth",0,0,86,66,"R",go("Rebirth"))
+tab(side,"Atlas","Atlas",0,76,86,66,"N",go("Atlas"))
+tab(side,"Arts","Powers",0,152,86,66,"L",go("Arts"))
+local power=tab(side,"Cast","Cast",0,228,86,66,"Z",function()
+    if d.port then open("Training")
+    elseif (d.cooldown or 0)>workspace:GetServerTimeNow() then K.shake(side.CastButton)
+    else send("cast") end
+end)
+local utilities=box(hud,"Utilities",120,56)
+local crown=tab(utilities,"Crown","Admin",0,0,55,55,nil,go("Owner"))
+tab(utilities,"Settings","Options",65,0,55,55,nil,go("Settings"))
+local mini=box(hud,"Coins",166,92)
+local function wallet(key,y,fn)
+    local bar=pill(mini,key,166,41)
+    bar.Position=U(0,0,0,y)
+    icon(bar,key,4,3,34)
+    local value=write(bar,"Amount",40,1,84,39,"0",20,white,mid)
+    K.action(bar,"More","+",126,3,36,36,"lime",fn)
+    return value
+end
+local money=wallet("Coin",0,function() open("Shop") Kit.section(2) end)
+local pocketGems=wallet("Gem",48,go("Progress"))
+local stats=box(hud,"Mastery",217,60)
+local ring=K.surface(stats,"Ring",0,0,55,55,"844DF2","382177","B2A4FF",28)
+new(ring,"UIAspectRatioConstraint",{AspectRatio=1})
+local level=write(ring,"Level",1,1,53,53,"1",22,white,mid)
+local xpText=write(stats,"XP",65,1,155,26,"",16,white)
+local xpBar=K.meter(stats,65,31,149,8,C("A88DFF"))
+local health=K.meter(stats,65,47,149,5,green)
+local energy=K.meter(stats,65,57,149,4,C("57CCFF"))
+local function short(n)
+    if n>=1000 and n<1e6 then return string.format("%.1fK",n/1000) end
+    return fmt(n)
+end
+local announcements=new(P.PlayerGui,"ScreenGui",{Name="StormAnnouncements",ResetOnSpawn=false,DisplayOrder=30,
+    ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets,ZIndexBehavior=Enum.ZIndexBehavior.Sibling})
+local tipBox=box(announcements,"Feedback",302,38)
 tipBox.ZIndex=15 tipBox.Visible=false
-local toast=S.MainHUD.Toast:Clone()
-toast.Size=U(1,0,1,0) toast.Position=U(0,0,0,0) toast.AnchorPoint=V(0,0)
-toast.Visible=true toast.Parent=tipBox
-toast.Icon.Size=U(0,44,0,44) toast.Icon.Position=U(0,24,.5,-2)
-toast.Message.Position=U(0,52,.5,-2) toast.Message.AnchorPoint=V(0,.5)
-toast.Message.Size=U(1,-61,0,31)
+local toast=pill(tipBox,"Toast",302,38)
+local tipIcon=icon(toast,"Star",7,4,30)
+local tipText=write(toast,"Message",41,2,249,34,"",17,gold,mid)
 local function tip(text,color,seconds,key)
-    if Kit.notice(text,color,seconds) then return end
-    K.picture(toast.Icon,key or "Star")
-    toast.Message.Text=text toast.Message.TextColor3=color or gold
-    hideAt=clock+(seconds or 1.8) tipBox.Visible=true K.burst(toast)
+    K.picture(tipIcon,key or "Star")
+    tipText.Text=text tipText.TextColor3=color or gold
+    hideAt=clock+(seconds or 1.8) tipBox.Visible=true goalRoot.Visible=false
+    K.burst(toast)
+end
+-- Server messages float above play and menus without obscuring the character.
+local notice=box(announcements,"Announcement",860,106)
+notice.AnchorPoint=V(.5,.5) notice.Position=U(.5,0,.34,0) notice.Visible=false
+local panel=group(notice,"Message",430,53,860,106,3)
+panel.AnchorPoint=V(.5,.5)
+local halo=new(panel,"ImageLabel",{Name="Glow",Size=U(1.25,0,1.8,0),Position=U(.5,0,.58,0),AnchorPoint=V(.5,.5),
+    BackgroundTransparency=1,Image="rbxassetid://102527559853138",ImageTransparency=.28,ImageColor3=C("8B4AFF"),ZIndex=1})
+local badge=group(panel,"Sender",328,0,204,30,3)
+icon(badge,"Crown",12,0,31)
+local sender=write(badge,"Name",47,0,148,30,"FROM ADMIN",19,gold,mid)
+local shadow=write(panel,"Shadow",0,35,860,71,"",37,C("281338"),mid,4)
+local headline=write(panel,"Headline",0,30,860,71,"",37,white,mid,5)
+shadow.TextOutline.Thickness=5 headline.TextOutline.Thickness=3.6
+new(headline,"UIGradient",{Rotation=90,Color=ColorSequence.new(white,C("EAB3FF"))})
+local announceUntil=0
+local function announce(text)
+    announceUntil=clock+5.5
+    headline.Text=string.upper(text):gsub("! ","!\n",1)
+    shadow.Text=headline.Text
+    notice.Visible=true panel.Position=U(.5,0,.5,K.reduced and 0 or 14)
+    K.tw(panel,.36,{Position=U(.5,0,.5,0)},true) K.burst(panel)
 end
 local coach=box(lesson,"Steps",516,99)
 local plate=K.plate(coach,"Direction",0,0,516,99,"blue")
@@ -115,17 +202,186 @@ local skip=K.action(skipRoot,"Skip","Skip",0,0,112,46,"stone",act("lesson","skip
 local hudRings=K.glints(hud)
 local lessonRings=K.glints(lesson)
 local function skippable() return d and d.lesson and d.lesson<4 end
+-- One direct action on each island. The encounter temporarily takes over the dock.
+local islandUI={}
+do
+    local lobby=box(hud,"Island",282,76)
+    local garden=box(hud,"PetGarden",218,43)
+    local sell=K.action(garden,"Visit","",0,0,218,43,"violet",act("garden"))
+    local launch=K.action(lobby,"Start","",0,0,282,49,"aqua",act("island","start"))
+    local summary=write(lobby,"Summary",-14,49,310,26,"",17,white,mid)
+    local top=box(hud,"Challenge",400,76)
+    local plaque=K.surface(top,"Status",0,0,400,70,"292443","121830","A89BEC",18)
+    local title=write(plaque,"Title",10,4,380,26,"",22,gold,mid)
+    local hintText=write(plaque,"Hint",10,31,380,24,"",17,white,mid)
+    local bar=K.meter(plaque,18,56,364,6,green)
+    local exit=box(hud,"Exit",108,43)
+    K.action(exit,"Leave","Leave",0,0,108,43,"rose",act("cancel"))
+    local controls=box(hud,"Controls",462,67)
+    local track=K.surface(controls,"Water",0,11,270,45,"166089","10233A","8DE2FF",16)
+    local zone=K.surface(track,"Catch",0,5,48,35,"9DFF7F","15BB73","BCFFAD",10)
+    local needle=K.surface(track,"Needle",0,-4,8,53,"FFFFFF","FFF8A6","122443",4,12)
+    local function play()
+        local action=d.encounter and ({"reel","strike","replay"})[d.world] or "start"
+        send("island",action)
+    end
+    local action=K.action(controls,"Play","",286,3,176,61,"lime",play)
+    local notes={}
+    for i,theme in ipairs({"aqua","pink","amber","mint"}) do
+        notes[i]=K.action(controls,"Note"..i,tostring(i),(i-1)*71,3,64,61,theme,act("island",i))
+    end
+    local buttonNames={"DPadLeft","DPadUp","DPadDown","DPadRight"}
+    local keyNames={"One","Two","Three","Four"}
+    local function color(key)
+        if action:GetAttribute("Tint")~=key then
+            action:SetAttribute("Tint",key) K.color(action,key)
+        end
+    end
+    function islandUI.key(key,used)
+        if page or not R.island(d) then return false end
+        if d.encounter then
+            if key==Enum.KeyCode.M or key==Enum.KeyCode.ButtonB or key==Enum.KeyCode.X then send("cancel")
+            elseif d.world==3 then
+                for i,name in ipairs(keyNames) do
+                    if key.Name==name or key.Name==buttonNames[i] then send("island",i) return true end
+                end
+            end
+        elseif key==Enum.KeyCode.C or key==Enum.KeyCode.ButtonR3 then
+            send("garden") return true
+        elseif key==Enum.KeyCode.Y or key==Enum.KeyCode.ButtonL3 then
+            send("switch") return true
+        end
+        if R.feature(d) and ((key==Enum.KeyCode.F and not used) or key==Enum.KeyCode.ButtonX) then
+            play() return true
+        end
+        return d.encounter~=nil
+    end
+    function islandUI.layout(w,h,margin,gs)
+        place(lobby,.5,0,0,margin,gs)
+        local scale=math.min(1,w/830,h/596)
+        place(garden,0,0,margin,margin+67*scale,.92*scale)
+        if compact and not portrait then
+            place(top,0,0,margin,margin,math.min(.84,w/940,h/432))
+        else
+            place(top,.5,0,0,margin,math.min(1,(w-24)/630,h/432))
+        end
+        place(exit,1,0,-margin,margin,math.min(1,w/675,h/385))
+        place(controls,.5,1,0,-margin,math.min(1.15,(w-28)/462,h/402,portrait and 1 or w/755))
+    end
+    function islandUI.show()
+        local active=d and d.encounter~=nil or false
+        local featured=d and R.feature(d) or false
+        lobby.Visible=featured and not active
+        garden.Visible=lobby.Visible
+        if garden.Visible then
+            local control=pad() and "R3  " or Input.KeyboardEnabled and "C  " or ""
+            sell.Label.Text=control.."Garden  •  "..(d.autoCollect and "Auto" or d.nectar>0 and ("Sell "..short(R.nectarValue(d))) or "+"..R.nectarRate(d).."/12s")
+        end
+        top.Visible=active exit.Visible=active controls.Visible=active
+        pulseRoot.Visible=not featured
+        goalRoot.Visible=not featured and not tipBox.Visible
+        if not d then return end
+        fair.Visible=not R.island(d) swap.Visible=R.island(d)
+        if swap.Visible then
+            swap.Label.Text=featured and "Sparks" or ({"Fishing","Titan","Chimes"})[d.world]
+            K.picture(swap.Icon,featured and "Spark" or ({"Tidegarden","Fire","Trails"})[d.world])
+        end
+        if lobby.Visible then
+            K.color(launch,({"mint","amber","violet"})[d.world])
+        end
+        if active then
+            track.Visible=d.world==1
+            for _,b in ipairs(notes) do b.Visible=d.world==3 end
+            action.Position=U(0,d.world==2 and 231 or 374,0,33.5)
+        end
+    end
+    function islandUI.frame(t)
+        local w,a=d.world,d.encounter
+        local shortcut=pad() and "X  •  " or Input.KeyboardEnabled and "F  •  " or ""
+        if not a then
+            launch.Label.Text=shortcut..({"Cast a line","Fight the titan","Play sky chimes"})[w]
+            local nextIsland=d.unlocked<3 and d.coins>=R.prices[d.unlocked+1]
+            local avatar=root()
+            local inGarden=w==1 and avatar and (avatar.Position-Vector3.new(0,3,R.plotZ)).Magnitude<8
+            summary.Visible=not inGarden
+            summary.Text=nextIsland and ("Atlas  •  Visit "..R.names[d.unlocked+1])
+                or R.names[w].."  •  Wins  "..d.wins[w]
+            return
+        end
+        if w==1 then
+            local def=R.fish[a.fish]
+            local pos,hit=R.reel(a,t)
+            local missed=t<(a.miss or 0)+.45
+            title.Text=def[1].."   •   "..a.step.." / "..def[3]
+            hintText.Text=missed and "Missed! Wait for green" or "Reel when the line crosses green"
+            zone.Position=U(0,10+250*(a.target-def[5]),0,5)
+            zone.Size=U(0,500*def[5],0,35)
+            needle.Position=U(0,6+250*pos,0,-4)
+            bar.Size=U(a.step/def[3],0,1,0) bar.BackgroundColor3=C("77FFBF")
+            color(hit and "lime" or missed and "rose" or "blue")
+            action.Label.Text=shortcut..(hit and "Reel!" or "Reel")
+        elseif w==2 then
+            local left=math.max(0,a.slam-t)
+            local player=root()
+            local safe=player and R.safeLane(a,player.Position.X-500,player.Position.Z)
+            local where=({"LEFT","CENTER","RIGHT"})[a.lane+2]
+            title.Text="Magma titan   "..(a.hp-a.step).." HP    •    Lives  "..a.lives
+            hintText.Text=(safe and (a.shot and "Hold your lane" or "Fire from the mint lane!") or "Move to "..where)
+                ..string.format("   •   Slam in %.1fs",left)
+            bar.Size=U(math.min(1,left/a.period),0,1,0) bar.BackgroundColor3=safe and green or pink
+            action.Label.Text=a.shot and "Charging" or shortcut.."Strike"
+            color(a.shot and "stone" or safe and "lime" or "amber")
+        else
+            local note,canPlay=R.chime(a,t)
+            title.Text="Sky chimes   •   "..a.step.." / "..#a.notes
+            hintText.Text=canPlay and "Repeat the melody in order" or note and ("Listen   •   "..note)
+                or (a.mistake and t<a.show and "Try again  •  Watch the lights" or "Watch the lights")
+            bar.Size=U(a.step/#a.notes,0,1,0) bar.BackgroundColor3=C("DDB2FF")
+            for i,b in ipairs(notes) do
+                b.Label.Text=pad() and ({"←","↑","↓","→"})[i] or tostring(i)
+                local lit=canPlay or note==i
+                if b:GetAttribute("Lit")~=lit then
+                    b:SetAttribute("Lit",lit)
+                    b.ButtonBackground.BackgroundColor3=(canPlay or note==i) and white or C("735189")
+                    if note==i then K.burst(b.Label) end
+                end
+            end
+            action.Label.Text=canPlay and shortcut.."Replay" or "Listen"
+            color(canPlay and "violet" or "stone")
+        end
+    end
+end
 local function visibility()
     local teaching=d and d.lesson~=nil
     if page or not d then route.Visible=false end
     lesson.Visible=not page and skippable() and true or false
     hud.Visible=d~=nil and not page and not teaching
-    side.Visible=not compact and d~=nil and not d.trial
-    mini.Visible=compact and d~=nil and not d.trial
-    if d then menu.Label.Text=d.trial and "Leave trial" or "Menu" end
+    islandUI.show()
+    local live=d and not d.trial and not d.run and not d.encounter
+    crown.Visible=live and d.owner or false
+    utilities.Visible=live and not compact or false
+    side.Visible=live or false quick.Visible=live or false
+    dock.Visible=live or false menu.Visible=not live and not (d and d.encounter)
+    mini.Visible=live or false
+    stats.Visible=live or false front.Visible=live and not R.feature(d) or false
+    for _,root in ipairs({dock,quick,side}) do
+        for _,b in ipairs(root:GetChildren()) do
+            local k=b:FindFirstChild("Key")
+            if k then k.Visible=not compact and Input.KeyboardEnabled end
+        end
+    end
+    if d then
+        travel.Label.Text=d.port and "Return" or "Skyport"
+        ready.Visible=d.total>=R.goalSparks(d.claims)
+        local lv=R.rank(d)
+        level.Text=tostring(lv)
+        xpText.Text=lv==100 and "MAX MASTERY" or short(d.xp).." / "..short(10*lv^2).." XP"
+        K.tw(xpBar,.24,{Size=U(lv==100 and 1 or (d.xp-10*(lv-1)^2)/(10*(2*lv-1)),0,1,0)})
+        K.afford(ascend,ascend.Icon,ascend.Label,d.coins>=R.goal(d) and d.unlocked==3)
+    end
 end
 local function fitBook()
-    if not book then return end
+    if not book or page=="Skills" then return end
     local size=gui.AbsoluteSize
     book.PopScale.Scale=math.min(1.27,(size.X-28)/book.Size.X.Offset,(size.Y-28)/book.Size.Y.Offset)
 end
@@ -133,31 +389,26 @@ resize=function()
     local size=gui.AbsoluteSize
     local w,h=size.X,size.Y
     if w<2 or h<2 then return end
-    local prior=portrait
+    local prior,oldCompact=portrait,compact
     compact=w<800 or h<478
     portrait=w<572 and h>w
     Kit.resize(size,compact)
     local margin=compact and 9 or 16
-    local f=compact and math.min(.91,(w-4*margin)/446,h/365) or math.min(1.10,(w-4*margin-18)/799,h/570)
-    place(front,0,0,margin,margin,f)
-    place(pulseRoot,1,0,-margin,margin,f)
-    local gs=compact and math.min((w-26)/353,.83,h/360) or f
-    local gy=compact and margin+67*f+10 or margin
+    local f=math.min(1,w/830,h/596)
+    place(stats,0,0,margin,margin,f)
+    place(front,0,0,margin,margin+67*f,f*.89)
+    place(mini,1,0,-margin,margin,f)
+    local gs=math.min(1,w/940,h/570)
+    local gy=margin
     place(goalRoot,.5,0,0,gy,gs)
-    place(side,1,.5,-15,0,math.min(1.18,(h-180)/211,w/1180))
-    if compact then
-        local ms=math.min(.79,(w-24)/360)
-        if h<425 then
-            place(menuRoot,.5,1,0,-9,math.min(ms,.72))
-            place(mini,0,0,9,gy+60*gs+2,.66)
-        else
-            place(menuRoot,1,0,-10,gy+60*gs+9,ms)
-            place(mini,0,0,10,gy+60*gs+12,ms)
-        end
-    else
-        place(menuRoot,.5,1,0,-19,math.min(1.16,w/1120))
-        place(mini,0,0,0,0,1)
-    end
+    place(pulseRoot,.5,0,0,gy+41*gs,gs*.84)
+    islandUI.layout(w,h,margin,gs)
+    local tileScale=math.clamp(math.min(w/1110,h/638),.38,.9)
+    local inset=compact and -h*.04 or 0
+    place(quick,0,.5,margin,inset,tileScale)
+    place(side,1,.5,-margin,inset,tileScale)
+    place(utilities,1,1,-margin,-margin,math.min(.95,tileScale+.1))
+    place(menuRoot,.5,1,0,-margin,math.min(1.08,w*.57/490,h/496))
     local cscale=math.min(1.22,(w-24)/516,h/365)
     place(coach,.5,0,0,margin,cscale)
     if w>885 then
@@ -165,18 +416,16 @@ resize=function()
     else
         place(skipRoot,1,0,-margin,margin+99*cscale+10,math.min(.94,math.max(.78,cscale)))
     end
-    local ts=math.min(1.05,(w-20)/392,h/440)
-    local ty=gy+60*gs+9
-    if compact and h>=425 then ty=ty+61
-    elseif compact and (w-392*ts)*.5<120 then ty=ty+37 end
-    if page then ty=5 end
-    place(tipBox,.5,0,0,ty,ts)
+    notice.Fit.Scale=math.min(1.16,(w-56)/860,h/488)
+    place(tipBox,.5,0,0,page and 5 or gy,gs)
     visibility()
-    if book and prior~=nil and prior~=portrait then open(page,true) else fitBook() end
+    if book and prior~=nil and (prior~=portrait or oldCompact~=compact) then open(page,true) else fitBook() end
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
 resize()
+local prices={}
 local function clear()
+    table.clear(prices)
     if book then book:Destroy() end
     anim=nil book=nil body=nil preview=nil roster={} focus={} glints={}
     Gui.SelectedObject=nil
@@ -184,16 +433,12 @@ end
 close=function()
     if d and d.lesson==4 then send("lesson","finish") return end
     clear()
-    nav={} page=nil shade.Visible=false hideAt=0 tipBox.Visible=false
+    page=nil shade.Visible=false hideAt=0 tipBox.Visible=false
     Kit.show(nil) resize()
     skip.HitTarget.Selectable=false
 end
-local function back()
-    local dest=table.remove(nav)
-    if dest then open(dest,false,true) else close() end
-end
 shade.Activated:Connect(function() if page~="Lesson" then close() end end)
-local width,height,rowsize
+local width,height,rowsize,paired
 local function action(key,label,x,y,w,h,theme,fn)
     local a=K.action(body,key,label,x,y,w,h,theme,fn)
     if fn then add(a.HitTarget) end
@@ -201,10 +446,32 @@ local function action(key,label,x,y,w,h,theme,fn)
 end
 local function row(j,key,title,sub,caption,fn,theme)
     local h=rowsize-12
-    local y=14+(j-1)*rowsize
-    local w=width-32
-    local card=K.strip(body,key,title,sub,caption,theme or "blue",w,h,16,y,portrait,fn)
-    if fn then add(card) end
+    local pair=paired and j<=6
+    local y=14+(paired and math.floor((j-1)/2) or j-1)*rowsize
+    local w=pair and (width-44)*.5 or width-32
+    local x=pair and j%2==0 and w+28 or 16
+    local amount,unit=(caption or ""):gsub(",",""):match("^(%d+) (%a+)$")
+    local price=(unit=="coins" or unit=="gems") and tonumber(amount)
+    local requirement=caption and (caption:match("^Rank ") or caption:match("^Bank ") or caption=="Trial" or caption=="Visit Ember")
+    local card
+    local function tap()
+        if requirement or (price and d[unit]<price) then
+            K.shake(card)
+            local missing=price and (fmt(price-d[unit]).." more "..unit)
+            tip(requirement and (caption=="Trial" and sub or caption:match("^Rank") and "Earn rank XP from courses or banking" or caption)
+                or (unit=="coins" and "Bank sparks for " or "Collect pink crystals for ")..missing,pink,2.5)
+            return
+        end
+        if fn then fn() end
+    end
+    card=K.strip(body,key,title,sub,caption,theme or "blue",w,h,x,y,portrait or pair,(fn or requirement) and tap or nil)
+    if fn or requirement then add(card) end
+    if price or requirement then
+        local function check()
+            K.afford(card,card:FindFirstChild("Preview") or card.Icon,card.Value.Label,not requirement and d[unit]>=price)
+        end
+        table.insert(prices,check) check()
+    end
     return card
 end
 local function grid(entries,cols,top,areaH)
@@ -278,114 +545,157 @@ local function tutorial()
 end
 local function worldName(i) return ({"Tidegarden","Ember","Ice"})[i] end
 -- Collection cards and the animated hatch use the same models that follow the player.
-local chosen,selectionTab=1,"Home"
-local selectedUser=P.UserId
-local confirmKey
 local function offersAtPasses()
     open("Shop")
     Kit.toPasses()
 end
-local function visit()
+visit=function()
     if d.bag>0 then tip("Bank your sparks before travelling",gold) return end
     send("port",not d.port)
 end
-local function viewport(surface,item,x,y,w,h,depth)
+local function viewport(surface,item,x,y,w,h,depth,form)
     local v=new(surface,"ViewportFrame",{Name="Preview",Position=U(0,x,0,y),Size=U(0,w,0,h),BackgroundTransparency=1,Ambient=C("DBDAEC"),LightColor=C("FFF1D3"),LightDirection=Vector3.new(-.4,-1,-1),ZIndex=6})
     local camera=new(v,"Camera",{FieldOfView=36})
     v.CurrentCamera=camera
     camera.CFrame=CFrame.new(Vector3.new(0,.65,depth),Vector3.new(0,.26,0))
-    local mesh=S.Art[item]:Clone()
+    local mesh=form and K.companion(tonumber(item:match("%d+")),form) or S.Art[item]:Clone()
     mesh.Parent=v mesh:PivotTo(CFrame.new())
     return v,mesh
 end
-local function walletLine(str)
-    write(body,"Gems",14,6,width-28,34,fmt(d.gems).." gems    •    "..str,21,gold,mid)
-end
+local source="wild"
 local function petGrid()
-    walletLine("Each hatch adds a level")
-    local cols=portrait and 2 or 3
-    local cw=(width-32-(cols-1)*13)/cols
-    local ch=(height-59-13*(6/cols-1))/(6/cols)
+    local choices={{"wild","Wild","mint"}}
+    if d.paidRandom then
+        table.insert(choices,{"coins","Coins","amber"})
+        table.insert(choices,{"gems","Gems","pink"})
+        table.insert(choices,{"eggs","Prism","violet"})
+    end
+    if not d.paidRandom then source="wild" end
+    local left=portrait and 159 or 218
+    local space=width-left-26
+    local cw=(space-10)/2
+    local ch=(height-91)/3
+    local showcase=K.surface(body,"Showcase",13,12,left-9,height-26,"7046B7","201E53","B797FC",18)
+    local w=left-9
+    local y=height-26
+    local kind=({wild="Wild Egg",coins="Coin Egg",eggs="Prism Egg",gems="Gem Egg"})[source]
+    local tint=({wild="mint",coins="amber",eggs="violet",gems="pink"})[source]
+    write(showcase,"Type",6,6,w-12,35,kind,25,gold,mid)
+    local sz=math.min(y-235,w-10)
+    local v,m=viewport(showcase,"Egg"..(source=="eggs" and 6 or source=="wild" and 2 or 5),(w-sz)*.5,39,sz,sz,6.2)
+    anim={mode="look",mesh=m}
+    local details="Garden  +"..R.nectarRate(d).." nectar / 12s\n3 copies auto-fuse"
+    write(showcase,"Source",6,sz+39,w-12,42,details,16,white,mid)
+    local function rollText(q)
+        local cost=R.hatchPrice(d,source,q)
+        if source=="coins" or source=="gems" then return cost.." "..source end
+        return "Open "..q
+    end
+    local price=R.hatchPrice(d,source,1)
+    local can=d[source]>=price
+    local function needEggs()
+        K.shake(showcase)
+        tip(source=="coins" and "Sell nectar in your garden" or source=="wild" and "Earn Wild Eggs from Play" or source=="eggs" and "Prism Eggs are in Shop" or "Pick up pink gems or claim a quest",pink,2.4)
+    end
+    local openText=can and rollText(1) or source=="eggs" and "Get Prism Eggs" or source=="wild" and "Win Wild Eggs" or "Need "..rollText(1)
+    local launch=can and act("roll",source) or source=="eggs" and function() open("Shop") Kit.section(1) end or source=="wild" and go("Courses") or needEggs
+    local single=K.action(showcase,"Hatch",openText,9,y-172,w-18,54,"lime",launch)
+    K.afford(single,v,single.Label,can)
+    add(single.HitTarget)
+    if not d.paidRandom and d.eggs>0 and d.policyReady then
+        add(K.action(showcase,"Exchange","1 Prism → 10 gems",9,y-112,w-18,49,"amber",act("redeemEgg")).HitTarget)
+    else
+        local triple=d.triple and d[source]>=R.hatchPrice(d,source,3)
+        local multi=(source=="coins" or source=="gems") and ("3 • "..rollText(3)) or "Open 3"
+        local button=K.action(showcase,"Triple",d.triple and multi or "Triple Hatch",9,y-112,w-18,49,tint,
+            d.triple and (triple and act("roll3",source) or needEggs) or offersAtPasses)
+        K.afford(button,nil,button.Label,triple==true)
+        add(button.HitTarget)
+    end
+    local toggle=K.action(showcase,"Info","View odds",9,y-57,w-18,46,"blue",function()
+        local tableView=body:FindFirstChild("OddsTable")
+        if tableView then tableView:Destroy() showcase.Info.Label.Text="View odds" body.Collection.Visible=true
+        else
+            local sheet=K.odds(body,space,height-28)
+            sheet.Position=U(0,left+13,0,13)
+            showcase.Info.Label.Text="My pets" body.Collection.Visible=false
+        end
+    end)
+    add(toggle.HitTarget)
+    local collection=group(body,"Collection",left+13,12,space,height-26,4)
+    local step=(space+8)/#choices
+    for i,vv in ipairs(choices) do
+        local key=vv[1]
+        local tile=K.action(collection,key,vv[2].."  "..short(d[key]),step*(i-1),0,step-8,44,key==source and vv[3] or "stone",function()
+            source=key open("Pets",true)
+        end)
+        add(tile.HitTarget)
+    end
     for i,a in ipairs(R.Eggs) do
         local id=i
         local lv=d.pets[i]
-        local locked=R.eggLock(d,i)
-        local panel=K.plate(body,"Pet"..i,16+(i-1)%cols*(cw+13),44+math.floor((i-1)/cols)*(ch+13),cw,ch,locked and "stone" or ({"amber","mint","rose","ice","violet","pink"})[i])
-        local sz=math.min(cw-15,ch-43)
-        viewport(panel,"Buddy"..i,(cw-sz)/2,17,sz,sz,6.1)
-        write(panel,"PetName",4,0,cw-8,26,a[1]..(lv>0 and "   Lv "..lv or ""),21,white,mid)
-        write(panel,"Cost",3,ch-33,cw-6,25,locked or (d.pet==i and "Equipped" or lv>=R.PetMax and "Max level" or a[3].." gems"),17,white,mid)
-        add(K.bind(panel,function() chosen=id open("Hatch") end))
-        K.burst(panel)
+        local form=R.bestForm(d,i)
+        local equipped=d.pet==i
+        local panel=K.surface(collection,"Pet"..i,(i-1)%2*(cw+10),54+math.floor((i-1)/2)*(ch+7),cw,ch,
+            ({"9B6625","177F7D","AF3F44","196EA0","783ABD","B43387"})[i],"221D42",equipped and "75FF97" or a[8],13)
+        local size=math.min(cw*.47,ch-4)
+        local view,model=viewport(panel,"Buddy"..id,0,(ch-size)/2,size,size,7.65,form)
+        K.afford(panel,view,nil,lv>0)
+        local x=size-1
+        local room=cw-x-4
+        local label=lv>0 and (a[1].." Lv "..lv..(lv>=3 and " • F"..R.fusion(lv) or "")) or a[1]
+        write(panel,"Nameplate",x,3,room,ch*.26,label,19,white,mid)
+        write(panel,"Rarity",x,ch*.27,room,ch*.23,R.rarity[i].." • 1 in "..(200/R.weights[i]),14,C(a[8]),mid)
+        write(panel,"Mutation",x,ch*.51,room,ch*.20,lv>0 and R.forms[form][1].." +"..(R.petGain(id,lv)+R.forms[form][3]).."%" or "Undiscovered",14,white,mid)
+        write(panel,"Equip",x,ch*.73,room,ch*.22,equipped and "Equipped" or lv>0 and "Equip" or R.weights[i]/2 .."%",15,equipped and green or gold,mid)
+        add(K.bind(panel,lv>0 and act("equip",id) or function()
+            K.shake(panel) K.burst(single)
+            tip("Open an egg for a 1 in "..(200/R.weights[i]).." chance",gold)
+        end))
     end
-end
-local function hatchMenu()
-    local a=R.Eggs[chosen]
-    local level=d.pets[chosen]
-    local lock=R.eggLock(d,chosen)
-    local top=height-172
-    local sideW=math.floor(width*.43)
-    local sz=math.min(sideW-4,top-30)
-    local v,m=viewport(body,"Buddy"..chosen,(sideW-sz)/2,6+(top-sz)/2,sz,sz,6.1)
-    anim={mode="look",mesh=m}
-    local x=sideW
-    local w=width-x-18
-    write(body,"Species",x,14,w,43,a[1].."  •  "..a[2],26,gold,mid)
-    write(body,"Level",x,59,w,32,level==0 and "New pet" or "Level "..level.." / "..R.PetMax,23,white,mid)
-    local bar=K.meter(body,x+8,102,w-16,15,green)
-    bar.Size=U(level/R.PetMax,0,1,0)
-    local after=R.petGain(chosen,math.min(R.PetMax,level+1))
-    write(body,"Perk",x,125,w,63,level==R.PetMax and ("Max   +"..after.."% bank pay") or "Bank pay after hatch\n+"..R.petBonus(d).."%  →  +"..after.."%",21,green,mid)
-    write(body,"Wallet",16,top-46,width-32,42,lock or (fmt(d.gems).." gems   •   Guaranteed "..a[1].." per egg"),21,gold,mid)
-    local split=(width-46)/2
-    local can=not lock and level<R.PetMax
-    action("One",lock and "Locked" or level>=R.PetMax and "Max level" or "Hatch 1  •  "..a[3].." gems",16,top,split,69,can and "lime" or "stone",can and act("hatch",chosen) or nil)
-    local three=not lock and level+3<=R.PetMax
-    action("Three",not d.triple and "Hatch 3  •  Pass" or three and "Hatch 3  •  "..(a[3]*3).." gems" or "3 levels needed",width/2+7,top,split,69,not d.triple and "violet" or three and "blue" or "stone",not d.triple and offersAtPasses or three and act("hatch3",chosen) or nil)
-    action("Equip",d.pet==chosen and "Unequip" or level==0 and "View eggs" or "Equip  +"..R.petGain(chosen,level).."%",16,top+82,split,66,"aqua",level>0 and act("equip",chosen) or back)
-    action("List","All pets",width/2+7,top+82,split,66,"amber",back)
 end
 local function hatchReveal()
-    local i,total,old,newGain=table.unpack(won)
-    local a=R.Eggs[i]
-    local h=height-136
-    local w=math.min(width-20,h*1.26)
-    local flash=S.ConsoleArt.WinFX:Clone()
-    flash.Visible=true flash.AnchorPoint=V(.5,.5) flash.ImageTransparency=.33
-    flash.Size=U(0,w,0,h) flash.Position=U(.5,0,0,h*.5) flash.ZIndex=2 flash.Parent=body
-    local models={}
-    for k=1,total do
-        local size=math.min(h-12,(width-20)/total)
-        local v,m=viewport(body,"Egg"..i,(width-size*total)*.5+(k-1)*size,(h-size)/2,size,size,6.45)
-        models[k]={v,m}
+    local items={}
+    local n=#won
+    local w=(width-24)/n
+    local sz=math.min(w-6,height-183)
+    for j,result in ipairs(won) do
+        local x=12+(j-.5)*w
+        local flash=S.ConsoleArt.WinFX:Clone()
+        flash.Visible=true flash.AnchorPoint=V(.5,.5) flash.ImageTransparency=.32
+        flash.Size=U(0,sz,0,sz) flash.Position=U(0,x,0,sz*.5+11) flash.ZIndex=2 flash.Parent=body
+        local v,m=viewport(body,"Egg"..result.id,x-sz/2,10,sz,sz,7.6)
+        local label=write(body,"Result",x-w*.5,sz+8,w,35,"Hatching…",23,gold,mid)
+        local gain=write(body,"Odds",x-w*.5,sz+42,w,55,"",17,white,mid)
+        items[j]={v=v,m=m,flash=flash,result=result,label=label,gain=gain}
     end
-    local title=write(body,"Result",12,h-14,width-24,37,"Hatching "..a[1].."…",26,gold,mid)
-    local gain=write(body,"Bonus",12,h+24,width-24,36,"",21,green,mid)
-    anim={mode="reveal",start=clock,items=models,flash=flash,title=title,gain=gain,id=i,old=old,boost=newGain}
-    action("Done","Continue",width*.26,height-72,width*.48,58,"lime",back)
+    anim={mode="reveal",start=clock,items=items}
+    action("Done","My pets",width*.26,height-73,width*.48,58,"lime",go("Pets"))
 end
 local function animateReward()
     if not anim then return end
     if anim.mode=="look" then
-        if not K.reduced then anim.mesh:PivotTo(CFrame.new(0,.06*math.sin(clock*3),0)*CFrame.Angles(.04,.28*math.sin(clock*1.85),0)) end
+        if not K.reduced then anim.mesh:PivotTo(CFrame.new(0,.09*math.sin(clock*3),0)*CFrame.Angles(.04,.32*math.sin(clock*1.85),.08)) end
         return
     end
     local elapsed=K.reduced and 3 or clock-anim.start
-    local a=R.Eggs[anim.id]
-    anim.flash.Rotation=elapsed*31
-    for i,pair in ipairs(anim.items) do
-        local t=elapsed-(i-1)*.145
+    for j,item in ipairs(anim.items) do
+        local t=math.max(0,elapsed-(j-1)*.15)
+        item.flash.Rotation=elapsed*31
         if t<.85 then
-            pair[2]:PivotTo(CFrame.new(0,.14*math.abs(math.sin(11*t)),0)*CFrame.Angles(0,.28*math.sin(8*t),math.sin(33*t)*.31*math.max(t,0)))
-        elseif not pair[3] then
-            pair[2]:Destroy()
-            local pet=S.Art["Buddy"..anim.id]:Clone() pet.Parent=pair[1] pet:PivotTo(CFrame.new())
-            pair[2]=pet pair[3]=true
-            K.burst(pair[1])
-            anim.title.Text=a[1].."   •   Level "..d.pets[anim.id].."   •   Equipped"
-            anim.gain.Text="Pet bonus   +"..anim.old.."%  →  +"..anim.boost.."%"
+            item.m:PivotTo(CFrame.new(0,.17*math.abs(math.sin(t*11)),0)*CFrame.Angles(0,.32*math.sin(t*8),.4*t*math.sin(t*31)))
+        elseif not item.shown then
+            local r=item.result
+            item.shown=true item.m:Destroy()
+            item.m=K.companion(r.id,r.form) item.m.Parent=item.v item.m:PivotTo(CFrame.new())
+            local f=R.forms[r.form]
+            item.flash.ImageColor3=C(f[4])
+            item.label.Text=f[1].." "..R.Eggs[r.id][1]
+            item.label.TextColor3=C(f[4])
+            item.gain.Text=R.rarity[r.id].." • 1 in "..(200/R.weights[r.id]).."\n"..(r.full and "Max level • +1 gem" or (r.level%3==0 and "Fused! +"..r.id.." nectar" or "Level "..r.level)).." • "..f[2]/2 .."% form"
+            K.burst(item.v)
         elseif not K.reduced then
-            pair[2]:PivotTo(CFrame.Angles(0,.28*math.sin(t*3),.07*math.sin(t*5)))
+            item.m:PivotTo(CFrame.Angles(0,.28*math.sin(t*3),.07*math.sin(t*5)))
         end
     end
 end
@@ -395,120 +705,41 @@ local function smith()
         local cost,need=R.charmCost(d,i)
         local ready=lv<3 and d.total>=need
         local stat=v[3].."  +"..lv*v[4]..(lv<3 and " → +"..(lv+1)*v[4] or "").." "..v[5]
-        row(i,v[7],v[1].."   "..lv.."/3",d.total<need and "Bank "..(need-d.total).." more sparks" or stat,lv==3 and "Max" or ready and cost.." gems" or "Locked",ready and act("forge",i) or nil,({"aqua","violet","amber"})[i])
+        row(i,v[7],v[1].."   "..lv.."/3",d.total<need and "Bank "..(need-d.total).." more sparks" or stat,lv==3 and "Max" or ready and cost.." gems" or "Bank "..need,ready and act("forge",i) or nil,({"aqua","violet","amber"})[i])
     end
     row(4,"Gem",fmt(d.gems).." gems","Runes stay after rebirth. Find pink gems on the islands.","Progress",go("Progress"),"pink")
 end
 local function progress()
     local goal=R.goalSparks(d.claims)
     local L=d.total>=goal
-    local nextR=d.r<1 and 1 or 2*(1+math.floor(d.r/2))
     row(1,"Rewards","Bank "..goal.." sparks",fmt(d.total).." banked  •  "..R.prize(d.claims).." gems",L and "Claim" or "In progress",L and act("claim",d.claims) or nil,"lime")
-    row(2,"Gem",fmt(d.gems).." gems","Pink gems respawn. Every 12 sparks banked adds one gem.","Forge",go("Forge"),"aqua")
-    row(3,"Pets",d.pet>0 and R.Eggs[d.pet][1].."   Lv "..d.pets[d.pet] or "Pet eggs","Pet +"..R.petBonus(d).."%  •  Runes +"..10*d.crest.."% bank pay","Pets",go("Pets"),"violet")
-    row(4,"Rebirth","Rebirth "..d.r.."  •  "..string.format("%.2fx",R.mult(d)).." pay","Next free AFK pad at rebirth "..nextR..".","Training",go("Training"),"amber")
+    local rank=R.rank(d)
+    row(2,"Arts","Mastery  •  Rank "..rank,rank<100 and fmt(d.xp).." / "..fmt(10*rank^2).." XP   •   +"..(rank-1).."% bank" or "Max rank  •  +99% bank",nil,nil,"aqua")
+    row(3,"Courses","Adventure record",d.clears.." clears   •   "..d.heists.." eggs stolen",nil,nil,"violet")
+    row(4,"Rebirth","Rebirth "..d.r.."  •  "..string.format("%.2fx",R.mult(d)).." pay","Next rebirth costs "..fmt(R.goal(d)).." coins at Aurora Crown.",nil,nil,"amber")
 end
 local function portPage()
     row(1,"Skyport",d.port and "Return to the islands" or "Visit Skyport",d.port and R.names[d.world] or "Explore three shops and the training court.",d.port and "Return" or "Travel",visit,"aqua")
-    row(2,"Pets","Hatchery","Six pets. Each egg shows exactly who will hatch.","Eggs",go("Pets"),"pink")
+    row(2,"Pets","Hatchery","Roll for pets and rare mutations.","Eggs",go("Pets"),"pink")
     row(3,"Training","Training blocks","Stand on an unlocked pad. Earn coins every 6 seconds.","Pads",go("Training"),"violet")
     row(4,"Passes","Pass counter","Triple Hatch and advanced training pads.","Passes",offersAtPasses,"amber")
 end
 local function training()
     local best=0
-    for i=1,7 do local _,_,reward,ok=R.tier(d,i) if ok then best=reward end end
-    row(1,"Training","Rebirth "..d.r,best==0 and "Rebirth once to start training." or "Best free pad  •  +"..best.." coins every 6s",d.port and "Return" or "Travel",visit,"blue")
-    row(2,"Star","Free blocks","1, 2, 4, 6, 8, 10, then every 2 rebirths on Infinite.","Atlas",go("Atlas"),"lime")
-    row(3,"Crown","Pass blocks","Admin 4x at R3  •  Hacker 7x at R5  •  Titan 12x at R9.","Passes",offersAtPasses,"pink")
+    for i=1,#R.Tracks do local _,_,reward,ok=R.tier(d,i) if ok then best=math.max(best,reward) end end
+    row(1,"Training","Training court",best==0 and "Free pads start at rebirth 1. Passes work immediately." or "Best pad  •  +"..best.." coins every 6s",d.port and "Return" or "Travel",visit,"blue")
+    row(2,"Star","Free pads","1, 2, 4, 6, 8, 10, then every 2 rebirths on Infinite.",nil,nil,"lime")
+    row(3,"Crown","Instant access","Admin 4x  •  Hacker 7x  •  Titan 12x","Passes",offersAtPasses,"pink")
     row(4,"Gem","Next training gem","Stay on a pad for "..(10-d.sessions%10).." more payouts. Training stops when you leave.","Progress",go("Progress"),"amber")
-end
-
-
--- The UIverse console is a visual template. All actions route to an allow-list in Keeper.
-local function console()
-    book=S.ConsoleArt.Panel:Clone()
-    book.Name="Owner" book.Visible=true book.ZIndex=11 book.Parent=gui
-    body=book.Main
-    width=770 height=518 rowsize=124
-    local function redraw(tab)
-        selectionTab=tab confirmKey=nil open("Owner",true)
-    end
-    for _,item in ipairs({"Home","Commands","Players","Moderation"}) do
-        local id=item
-        local tile=book.Sidebar[id]
-        K.color(tile,selectionTab==id and "lime" or "blue")
-        add(K.bind(tile,function() redraw(id) end))
-    end
-    local function invoke(cmd,target)
-        return function() E:FireServer("owner",cmd,target) end
-    end
-    local function command(i,pic,title,detail,text,commandKey,theme)
-        row(i,pic,title,detail,text,invoke(commandKey),theme)
-    end
-    if selectionTab=="Home" then
-        command(1,"Journal","Summon the sky manta","Double all deposits here for 40 seconds.","Wake","manta","aqua")
-        command(2,"Gem","Gem festival","Double all pink pickups for 5 minutes.","Start","rush","pink")
-        command(3,"Time","End bonus events","Stop this server's manta and gem boost.","Stop","stop","rose")
-        row(4,"Crew","Player tools","Send a gift or rescue a player.","Players",function() redraw("Players") end,"blue")
-    elseif selectionTab=="Commands" then
-        grid({{"Star","Dawn","amber",invoke("dawn")},{"Time","Noon","blue",invoke("noon")},{"Fire","Sunset","rose",invoke("sunset")},{"Owl","Night","violet",invoke("night")}},2,10,369)
-        action("Cycle","Resume the 12 minute cycle",24,399,width-48,93,"lime",invoke("cycle"))
-    elseif selectionTab=="Players" then
-        local list=Players:GetPlayers()
-        table.sort(list,function(a,b) return a.UserId<b.UserId end)
-        local sel=1
-        for i,p in ipairs(list) do if p.UserId==selectedUser then sel=i end end
-        local current=list[sel]
-        if current then
-            local id=current.UserId
-            if selectedUser~=id then confirmKey=nil selectedUser=id end
-            local function change(step)
-                return function()
-                    selectedUser=list[(sel-1+step)%#list+1].UserId
-                    redraw("Players")
-                end
-            end
-            action("Previous","Prev",16,13,122,74,"blue",change(-1))
-            action("Next","Next",width-138,13,122,74,"blue",change(1))
-            write(body,"Person",146,10,width-292,43,"@"..current.Name,30,white,mid)
-            write(body,"Id",146,51,width-292,34,"User "..id.."   •   "..sel.." / "..#list,20,gold,mid)
-            local function confirm(k)
-                return function() confirmKey=k open("Owner",true) end
-            end
-            if confirmKey then
-                local what=({coins="Give 100 coins",gems="Give 10 gems",remove="Remove from server",rescue="Return to vault"})[confirmKey]
-                write(body,"Check",15,132,width-30,92,what.."\n@"..current.Name.."?",33,gold,mid)
-                local request=invoke(confirmKey,id)
-                action("No","Cancel",19,295,356,98,"blue",function() redraw("Players") end)
-                action("Yes","Confirm",395,295,356,98,"rose",function() request() redraw("Players") end)
-            else
-                grid({{"Coin","+100 coins","amber",confirm("coins")},{"Gem","+10 gems","pink",confirm("gems")},{"Atlas","Rescue","aqua",confirm("rescue")},{"Close",current==P and "Refresh" or "Remove","rose",current==P and function() redraw("Players") end or confirm("remove")}},2,111,381)
-            end
-        end
-    else
-        row(1,"Crew","Live server  •  "..#Players:GetPlayers().." players","Player tools apply to this server only.","Refresh",function()redraw("Moderation")end,"blue")
-        command(2,"Skyport","Plaza meetup","Invite this server to meet at Skyport.","Announce","festival","lime")
-        command(3,"Trials","Race call","Invite this server to start a trial.","Announce","race","violet")
-        row(4,"Crown","Owner only","Training passes never grant these controls.",nil,nil,"amber")
-    end
-    local x=book.Header.CloseButton
-    add(K.bind(x,close))
-    for i,b in ipairs(focus) do
-        b.NextSelectionRight=focus[i%#focus+1] b.NextSelectionDown=b.NextSelectionRight
-        b.NextSelectionUp=focus[(i-2)%#focus+1] b.NextSelectionLeft=b.NextSelectionUp
-    end
-    fitBook()
-    glints=K.glints(book)
-    first(focus[1])
 end
 
 
 local function show(name)
     if name=="Menu" then
-        local ready=d.total>=R.goalSparks(d.claims)
-        local entries={{"Gear","Gear","amber"},{"Pets","Pets","pink"},{"Atlas","Atlas","aqua"},{"Skyport","Skyport","violet"},
-            {"Progress",ready and "Claim!" or "Progress","lime"},{"Forge","Forge","blue"},{"Training","Training","rose"},{"Shop","Shop","amber"},
-            {"Trials","Trials","violet"},{"Journal","Manta","blue"},{"Freebies","Rewards","lime"},{"Settings","Settings","stone"}}
+        local entries={{"Courses","Obby & Heist","mint"},{"Arts","Powers","rose"},{"Trials","Trials","blue"},{"Training","Training","violet"},
+            {"Forge","Forge","aqua"},{"Journal","Manta","blue"},{"Trails","Trails","violet"},{"Settings","Settings","stone"},
+            {"Daily","Daily","pink"},{"Wheel","Spin","amber"},{"Time","Playtime","blue"},{"Codes","Codes","lime"},
+            {"Rewards","Bank bonus","lime"},{"Atlas","Atlas","aqua"},{"Shop","Passes","amber",offersAtPasses},{"gift","Tips","pink",function() open("Shop") Kit.section(7) end}}
         if d.owner then
             local tool=S.ConsoleArt.AdminButton:Clone()
             tool.Visible=true tool.Parent=book.Header tool.Position=U(1,-138,.5,0)
@@ -520,14 +751,35 @@ local function show(name)
         action("Guide","How to play",19,height-74,width*.53,59,"lime",go("Guide"))
         action("Crew","Crew  ("..#Players:GetPlayers()..")",width*.53+32,height-74,width*.47-51,59,"blue",go("Crew"))
     elseif name=="Pets" then petGrid()
-    elseif name=="Hatch" then hatchMenu()
     elseif name=="Reveal" then hatchReveal()
     elseif name=="Progress" then progress()
     elseif name=="Skyport" then portPage()
     elseif name=="Forge" then smith()
     elseif name=="Training" then training()
     elseif name=="Freebies" then
-        grid({{"Rewards","Bank bonus","lime"},{"Daily","Daily","rose"},{"Time","Time","pink"},{"Wheel","Wheel","rainbow"},{"Codes","Codes","blue"},{"Shop","Shop","amber"}},portrait and 2 or 3,18,height-37)
+        local claim=d.total>=R.goalSparks(d.claims)
+        grid({{"Progress",claim and "Claim gems!" or "Progress","amber"},{"Daily","Daily","rose"},{"Time","Playtime","pink"},
+            {"Wheel","Spin","rainbow"},{"Codes","Codes","blue"},{"Rewards","Bank bonus","lime"}},portrait and 2 or 3,18,height-37)
+    elseif name=="Courses" then
+        for i,v in ipairs(R.routes) do
+            local title=v[1]..(i<4 and "  •  "..v[8] or "")
+            local detail
+            if i<=3 then
+                local mins=v[5]*(d.longBoost and 2 or 1)/60
+                detail=v[2].." jumps / "..(d.pathfinder and 240 or 180).."s • "..mins.." min 2x pay • "..i.." egg"..(i>1 and "s" or "").." • "..v[6].." XP"
+            elseif i==4 then detail="Dodge guards. Steal from the nest or tag a carrier."
+            elseif i==5 then detail="Explore six gates and visit the supporter plaza."
+            else detail="Jump 5 waves for 2 eggs and 3 min of 2x pay." end
+            row(i,({"Tidegarden","Fire","Pulse","Heist","Atlas","Star"})[i],title,detail,i==4 and "Raid" or i==5 and "Visit" or "Start",act("course",i),({"mint","amber","violet","rose","aqua","pink"})[i])
+        end
+        row(7,"Crown","Obby passes",(d.pathfinder and "Pathfinder ✓" or "Guide + 60s").."   •   "..(d.longBoost and "Double Boost ✓" or "2x boost duration"),"Passes",offersAtPasses,"blue")
+    elseif name=="Arts" then
+        local rank=R.rank(d)
+        for i,a in ipairs(R.arts) do
+            local label=rank<a[2] and "Rank "..a[2] or d.art==i and "Equipped" or "Equip"
+            row(i,a[4],a[1].."  •  "..math.ceil(a[3]*(1-.02*d.focus)).."s",a[6],label,rank>=a[2] and d.art~=i and act("art",i) or nil,({"aqua","rose","violet"})[i])
+        end
+        row(4,"Trophy","Mastery  •  Rank "..rank,rank<100 and (fmt(d.xp).." / "..fmt(10*rank^2).." XP  •  Bank, train or race. Cast with Z.") or "Mastered all powers",nil,nil,"amber")
     elseif name=="Gear" then
         for i,key in ipairs({"pack","speed"}) do
             local level=d[key]
@@ -545,26 +797,31 @@ local function show(name)
                     m.Core.Color=C(({"40F9CA","7ABDFF","CA7BFF","FF82DA","FFDB43"})[level])
                     m:PivotTo(CFrame.new(0,.12,0)*CFrame.Angles(0,1.39,.22))
                 end
+                view.ImageTransparency=card:GetAttribute("Available")==false and .55 or 0
                 K.burst(view)
             end
         end
-        row(3,"Daily","Daily coins",d.day<d.utc and "Use them to buy upgrades." or "Returns at midnight UTC.",d.day<d.utc and "+35" or "Claimed",d.day<d.utc and act("daily") or nil,"rose")
-        row(4,"Skills","Skill tree",fmt(d.coins).." coins available","View",go("Skills"),"violet")
+        for i,a in ipairs(R.gear) do
+            local cost,reason=R.gearCost(d,i)
+            local lv=d[a[1]]
+            local line="Permanent  •  +"..(lv*a[6])..(lv<R.gearMax and " → +"..((lv+1)*a[6]) or "").." "..a[5]
+            row(i+2,a[3],a[2].."  "..lv.."/"..R.gearMax,line,cost and fmt(cost).." coins" or reason,cost and act("gear",i) or nil,({"amber","pink","violet","aqua"})[i])
+        end
     elseif name=="Atlas" then
         for i,n in ipairs(R.names) do
             local here=i==d.world and not d.port
             local allowed=not here and i<=d.unlocked+1
-            local price=here and "Here" or i<=d.unlocked and "Travel" or allowed and R.prices[i].." coins" or "Locked"
-            row(i,worldName(i),n,R.rates[i].." coins / spark  •  "..R.period(i).."s rings",price,allowed and act("travel",i,true) or nil,({"aqua","amber","violet"})[i])
+            local price=here and "Here" or i<=d.unlocked and "Travel" or allowed and R.prices[i].." coins" or "Visit Ember"
+            row(i,worldName(i),n,R.activities[i].."  •  ".."Wins  "..fmt(d.wins[i]),price,allowed and act("travel",i,true) or nil,({"aqua","amber","violet"})[i])
         end
-        row(4,"Rebirth","Rebirth "..(d.r+1),"Aurora Crown + "..fmt(R.goal(d)).." coins","Review",go("Rebirth"),"lime")
+        row(4,"Egg","Island sets   "..fmt(math.min(table.unpack(d.wins))),"Win once on each island for 2 bonus Wild Eggs.",nil,nil,"lime")
     elseif name=="Rebirth" or name=="Confirm" then
         local final=name=="Confirm"
         local can=d.bag==0 and d.coins>=R.goal(d) and d.unlocked==3
-        row(1,"Rebirth",final and "Start over?" or "Restart at Tidegarden","All coins, gear upgrades and island access reset.",nil,nil,"rose")
-        row(2,"Star","You keep","Gems, pets, runes, trails, records and manta growth.",nil,nil,"aqua")
-        row(3,"Coin","Permanent earnings",string.format("%gx  >  %gx base pay",1+.5*d.r,1.5+.5*d.r),final and "Cancel" or nil,final and go("Atlas") or nil,"blue")
-        row(4,"Check",final and "Cannot be undone" or fmt(R.goal(d)).." coins",d.bag>0 and "Bank your sparks first." or d.unlocked<3 and "Unlock Aurora Crown first." or "All remaining coins reset.",final and "Rebirth" or can and "Continue" or "Back",final and act("rebirth",d.r,true) or can and act("arm") or back,final and "rose" or "amber")
+        row(1,"Rebirth",final and "Start over?" or "Restart at Tidegarden","Coins, skills, bag, speed and island access reset.",nil,nil,"rose")
+        row(2,"Star","You keep","Mastery, permanent gear, gems, eggs, pets, forms, runes and records.",nil,nil,"aqua")
+        row(3,"Coin","Base pay",string.format("%gx  →  %gx after rebirth",1+.5*d.r,1.5+.5*d.r),final and "Cancel" or nil,final and close or nil,"lime")
+        row(4,"Check",final and "Cannot be undone" or fmt(R.goal(d)).." coins",d.bag>0 and "Bank your sparks first." or d.unlocked<3 and "Unlock Aurora Crown first." or "All remaining coins reset.",final and "Rebirth" or can and "Continue" or "Close",final and act("rebirth",d.r,true) or can and act("arm") or close,final and "rose" or "amber")
     elseif name=="Trials" then
         local w=d.world
         local record=d["best"..w]
@@ -576,7 +833,7 @@ local function show(name)
     elseif name=="Trails" then
         for i,n in ipairs(R.trails) do
             local earned=d["best"..i]
-            row(i,worldName(i),n,earned and "Permanent companion trail." or "Finish "..R.courses[i],earned and (d.trail==i and "Remove" or "Equip") or "Locked",earned and act("trail",d.trail==i and 0 or i),({"aqua","amber","violet"})[i])
+            row(i,worldName(i),n,earned and "Permanent companion trail." or "Finish "..R.courses[i],earned and (d.trail==i and "Remove" or "Equip") or "Trial",earned and act("trail",d.trail==i and 0 or i),({"aqua","amber","violet"})[i])
         end
         if d.prism then
             row(4,"Trails","Prism trail","Free wheel reward",d.trail==4 and "Remove" or "Equip",act("trail",d.trail==4 and 0 or 4),"pink")
@@ -592,55 +849,29 @@ local function show(name)
             roster[i]={base=a,who=write(a,"Keeper",10,0,width*.42,h-10,"",20),money=write(a,"Coins",width*.46-16,0,width*.25,h-10,"",20,gold,right),r=write(a,"Rebirths",width*.72-16,0,width*.235,h-10,"",20,green,right)}
         end
         crew()
-    elseif name=="Skills" then
-        for j,key in ipairs({"pack","speed"}) do
-            local lv=d[key]
-            local y=10+(j-1)*height*.396
-            local gap=(width-50)/5
-            local z=math.min(102,gap-9,height*.254)
-            write(body,"Track"..j,23,y,width-46,40,(j==1 and "Bag" or "Speed").."    "..lv.."/5    •    "..(lv==5 and "Max level" or fmt(R.cost(lv)).." coins"),24,j==1 and gold or green)
-            new(body,"Frame",{Position=U(0,25+gap*.5,0,y+46+z*.5),Size=U(0,gap*4,0,7),BorderSizePixel=0,BackgroundColor3=white})
-            for i=1,5 do
-                local a=group(body,key..i,25+gap*(i-1)+(gap-z)*.5,y+46,z,z,4)
-                local ready=i==lv+1
-                for ix,id in ipairs({"100236140403901","117026475691862"}) do
-                    new(a,"ImageLabel",{Image="rbxassetid://"..id,BackgroundTransparency=1,Size=U(1,0,1,0),ZIndex=ix,ImageColor3=ix==2 and white or i<=lv and green or ready and C("23AAFF") or C("595474")})
-                end
-                icon(a,i<=lv and "Check" or ready and (j==1 and "Gear" or "Speed") or "Lock",z*.24,z*.09,z*.52)
-                write(a,"Number",0,z*.54,z,z*.35,ready and "Buy" or tostring(i),20,white,mid)
-                if ready then add(K.bind(a,act(key))) end
-            end
-        end
-        write(body,"Hint",24,height*.804,width-48,height*.17,"Tap a blue node to upgrade. Rebirth resets both paths.",21,white,mid)
     elseif name=="Guide" then
-        row(1,"Spark","Collect crystals","Walk through a blue crystal for 1 spark or a gold one for 2.",nil,nil,"aqua")
-        row(2,"Cash","Bank your sparks","Return to the center. Bank 40 together for 40s of double coins.",nil,nil,"lime")
-        row(3,"Pulse","Jump the red ring","Clear it for +2. A hit halves your sparks. The vault is safe.",nil,nil,"rose")
+        row(1,"Atlas","Island games","Reel in koi, dodge the titan or repeat the chimes. Travel with Atlas.",nil,nil,"aqua")
+        row(2,"Egg","Earn Wild Eggs","Win once on each island for 2 bonus eggs. Repeat for more!",nil,nil,"lime")
+        row(3,"Pulse","Sparks mode","Use the Sparks button, gather crystals and jump rings. Bank at the center.",nil,nil,"rose")
         row(4,"Guide","Learn by playing","Try a practice ring without losing sparks.","Tutorial",tutorial,"blue")
     elseif name=="Lesson" then
-        row(1,"Check","You did it!","Pick up crystals and bring them back to the center.",nil,nil,"lime")
-        row(2,"Pulse","Jump for +2 sparks","A hit halves your bag. Stay in the vault to avoid the ring.",nil,nil,"rose")
-        row(3,"Pets","Hatch your first pet","Collect 4 pink gems or bank 5 sparks and claim them in Progress.",nil,nil,"violet")
+        row(1,"Check","Island games","Cast a line on Tidegarden. Find the titan and sky chimes in Atlas.",nil,nil,"lime")
+        row(2,"Pulse","Want more crystals?","Tap Sparks to collect and bank. Jump the red rings for +2.",nil,nil,"rose")
+        row(3,"Pets","Pip makes nectar","Visit Garden to sell it. Open eggs in Pets. Three copies fuse.",nil,nil,"violet")
         local half=(width-48)/2
         action("Play","Play",16,height-rowsize+16,half,rowsize-27,"lime",act("lesson","finish"))
         action("Gear","See upgrades",half+32,height-rowsize+16,half,rowsize-27,"amber",act("lesson","gear"))
     end
 end
-local titles={Pets="Hatchery",Hatch="Pet egg",Forge="Gem forge",Progress="Progress",Training="Training",Reveal="New level!",Menu="Stormkeepers",Gear="Gear",Freebies="Rewards",Atlas="Atlas",Trials="Trials",Journal="My manta",Guide="How to play",Lesson="Ready to fly!",Skills="Skill tree",Trails="Trails",Rebirth="Rebirth",Confirm="Rebirth",Crew="Crew"}
+local titles={Pets="Hatchery",Courses="Obby & Heist",Arts="Spirit arts",Forge="Gem forge",Progress="Progress",Training="Training",Reveal="Hatch result",Menu="Stormkeepers",Gear="Gear",Freebies="Rewards",Atlas="Atlas",Trials="Trials",Journal="My manta",Guide="How to play",Lesson="Ready to fly!",Skills="Skill tree",Trails="Trails",Rebirth="Rebirth",Confirm="Rebirth",Crew="Crew"}
 local themes={Menu="blue",Gear="amber",Freebies="lime",Atlas="aqua",Trials="violet",Journal="blue",Guide="ice",Lesson="lime",Skills="pink",Trails="violet",Rebirth="amber",Confirm="rose",Crew="blue"}
-open=function(name,refresh,popping)
-    if not d or d.lesson and name~="Lesson" or name=="Owner" and not d.owner then return end
-    if name=="Owner" and not refresh then confirmKey=nil end
-    if not refresh and not popping and page and page~=name then
-        if #nav>10 then table.remove(nav,1) end
-        table.insert(nav,page)
-    end
-    if not refresh and not page then nav={} end
+open=function(name,refresh)
+    if not d or d.encounter or (d.run and not (d.run.id==5 and name=="Shop")) or d.lesson and name~="Lesson" or name=="Owner" and not d.owner then return end
     local sel=1
     if refresh then for i,b in ipairs(focus) do if b==Gui.SelectedObject then sel=i end end end
     clear() page=name
     hideAt=0 tipBox.Visible=false
-    shade.Visible=true
+    shade.Visible=name~="Skills"
     resize()
     local external=Kit.show(name)
     if external then
@@ -648,24 +879,32 @@ open=function(name,refresh,popping)
         first(focus[1])
         return
     end
-    if name=="Owner" then console() return end
+    if name=="Skills" then
+        book=SkillTree.show(gui,d,add,fmt,close)
+        first(focus[6])
+        return
+    end
+    if name=="Owner" then
+        local panel=require(S:WaitForChild("AdminPanel"))
+        book=panel.show(gui,focus,close,function() open("Owner",true) end,not refresh,d,ending)
+        fitBook() glints=K.glints(book) first(focus[math.min(sel,#focus)])
+        return
+    end
     width=portrait and 468 or 686
     height=portrait and 516 or 413
-    if name=="Menu" then height=portrait and 620 or 482 end
-    if name=="Pets" then height=portrait and 612 or 469 end
-    rowsize=(height-15)/4
+    if name=="Menu" then height=portrait and 695 or 550 end
+    if name=="Pets" then width=portrait and 500 or 814 height=portrait and 612 or 502 end
+    if name=="Gear" then height=540 end
+    if name=="Courses" then height=600 end
+    paired=compact and not portrait and (name=="Gear" or name=="Courses")
+    if paired then width=1036 height=name=="Gear" and 350 or 450 end
+    rowsize=(height-15)/(paired and (name=="Gear" and 3 or 4) or name=="Gear" and 6 or name=="Courses" and 7 or 4)
     local leave=name=="Lesson" and act("lesson","finish") or close
     book,body=K.window(gui,name,titles[name] or name,width,height+82,themes[name],leave)
     book.ZIndex=10
     show(name)
-    if #nav>0 and name~="Lesson" and name~="Menu" then
-        local header=book.Header
-        header.Title.Size=U(1,-316,.58,0) header.TitleShadow.Size=header.Title.Size
-        local b=K.action(header,"Back","Back",width-197,15,102,56,"blue",back)
-        b.ZIndex=15 add(b.HitTarget)
-    end
-    if (name=="Gear" or name=="Atlas" or name=="Skills") and not portrait then
-        local gap=#nav>0 and 207 or 93
+    if (name=="Gear" or name=="Atlas") and not portrait then
+        local gap=93
         book.Header.Title.Size=U(1,-gap-265,.58,0)
         book.Header.TitleShadow.Size=book.Header.Title.Size
         local wallet=K.plate(book.Header,"Wallet",width-gap-158,17,151,50,"lime")
@@ -673,8 +912,8 @@ open=function(name,refresh,popping)
         icon(wallet,"Coin",3,2,40)
         write(wallet,"Balance",45,1,99,42,fmt(d.coins),21,white,mid)
     end
-    add(book.Close)
-    local columns=(name=="Pets" and (portrait and 2 or 3)) or (name=="Menu" and (portrait and 3 or 4)) or (name=="Freebies" and (portrait and 2 or 3)) or 1
+    add(book.Close.HitTarget)
+    local columns=paired and 2 or (name=="Pets" and (portrait and 2 or 3)) or (name=="Menu" and (portrait and 3 or 4)) or (name=="Freebies" and (portrait and 2 or 3)) or 1
     for i,b in ipairs(focus) do
         b.NextSelectionLeft=focus[(i-2)%#focus+1] b.NextSelectionRight=focus[i%#focus+1]
         b.NextSelectionDown=focus[(i+columns-1)%#focus+1]
@@ -689,6 +928,13 @@ open=function(name,refresh,popping)
     first(focus[math.min(#focus,sel)])
 end
 local keys={[Enum.KeyCode.F4]="Owner",[Enum.KeyCode.P]="Pets",[Enum.KeyCode.M]="Menu",[Enum.KeyCode.Tab]="Crew",[Enum.KeyCode.ButtonY]="Menu",[Enum.KeyCode.G]="Gear",[Enum.KeyCode.H]="Guide",[Enum.KeyCode.T]="Trials",[Enum.KeyCode.J]="Journal"}
+keys[Enum.KeyCode.B]="Skills"
+keys[Enum.KeyCode.Q]="Shop"
+keys[Enum.KeyCode.N]="Atlas"
+keys[Enum.KeyCode.R]="Rebirth"
+keys[Enum.KeyCode.U]="Courses"
+keys[Enum.KeyCode.L]="Arts"
+for i,k in ipairs({"One","Two","Three","Four","Five"}) do keys[Enum.KeyCode[k]]=({"Shop","Gear","Progress","Pets","Skills"})[i] end
 Input.InputBegan:Connect(function(input,used)
     if not d or Input:GetFocusedTextBox() then return end
     local key=input.KeyCode
@@ -696,7 +942,27 @@ Input.InputBegan:Connect(function(input,used)
         if key==Enum.KeyCode.ButtonB or key==Enum.KeyCode.K then send("lesson",d.lesson==4 and "finish" or "skip") end
         return
     end
-    if page and (key==Enum.KeyCode.ButtonB or key==Enum.KeyCode.Backspace) then back() return end
+    if islandUI.key(key,used) then return end
+    if page and key==Enum.KeyCode.X and page~="Lesson" then close() return end
+    if page and (key==Enum.KeyCode.ButtonB or key==Enum.KeyCode.Backspace) then close() return end
+    if d.run then
+        if key==Enum.KeyCode.M or key==Enum.KeyCode.ButtonB then send("cancel") end
+        return
+    end
+    if not page and not d.trial and input.UserInputType.Name:match("^Gamepad") then
+        local shortcuts={[Enum.KeyCode.DPadUp]="Gear",[Enum.KeyCode.DPadLeft]="Pets",[Enum.KeyCode.DPadRight]="Courses",
+            [Enum.KeyCode.DPadDown]="Progress",[Enum.KeyCode.ButtonR1]="Skills",[Enum.KeyCode.ButtonL1]="Shop",[Enum.KeyCode.ButtonL2]="Arts"}
+        if shortcuts[key] then open(shortcuts[key]) return end
+        if key==Enum.KeyCode.ButtonR2 then
+            if d.port then open("Training") else send("cast") end
+            return
+        end
+    end
+    if not used and key==Enum.KeyCode.Z and not page and not d.port and not d.trial then
+        if (d.cooldown or 0)>workspace:GetServerTimeNow() then K.shake(power) else send("cast") end
+        return
+    end
+    if not used and key==Enum.KeyCode.V and not page and not d.trial then visit() return end
     if used and key~=Enum.KeyCode.ButtonY then return end
     if keys[key] then
         if page and (keys[key]=="Menu" or page==keys[key]) then close()
@@ -704,10 +970,11 @@ Input.InputBegan:Connect(function(input,used)
     end
 end)
 Input.LastInputTypeChanged:Connect(function() if page and not Gui.SelectedObject then first(focus[1]) end end)
-Kit.init(open,close)
+Kit.init(open,close,tip)
 function UI.station(key)
-    if not page and d and not d.lesson and not d.trial then
+    if not page and d and not d.encounter and not d.lesson and not d.trial then
         if key=="SkyportGate" then visit()
+        elseif key=="Support" then open("Shop") Kit.section(7)
         elseif key=="Passes" then offersAtPasses()
         else open(key) end
     end
@@ -742,27 +1009,47 @@ function UI.update(data,q,finish,kind,msg,n)
         if d.lesson==4 then open("Lesson")
         else close() teach() end
     elseif kind=="hatched" then
-        won=n chosen=n[1] open("Reveal")
+        won=n open("Reveal")
     elseif kind=="confirm" then open("Confirm")
-    elseif kind=="expired" then open("Atlas")
-    elseif page and book and page~="Reveal" and page~="Owner" and not d.lesson and (kind=="ownership" or kind=="equip" or kind=="upgrade" or kind=="milestone" or old.gems~=d.gems or (kind~="train" and old.coins~=d.coins) or old.bag~=d.bag or old.satchel~=d.satchel or old.prism~=d.prism or old.vip~=d.vip or kind=="date" or kind=="setting" or kind=="vip") then open(page,true) end
+    elseif page=="Pets" and (kind=="policy" or kind=="ownership" or kind=="gift" or old.eggs~=d.eggs or old.wild~=d.wild) then open(page,true)
+    elseif kind=="expired" then open("Rebirth")
+    elseif page=="Skills" and book then
+        SkillTree.update(d,kind=="skill" and n or nil)
+    elseif page=="Owner" and (kind=="drills" or kind=="rush" or kind=="manta" or kind=="rest") and book and book.Main:FindFirstChild("End") then open("Owner",true)
+    elseif page and book and page~="Reveal" and page~="Owner" and not d.lesson and (kind=="ownership" or kind=="equip" or kind=="upgrade" or kind=="milestone" or old.gems~=d.gems or (kind~="train" and (kind~="income" or page=="Pets" and source=="coins") and old.coins~=d.coins) or old.bag~=d.bag or old.satchel~=d.satchel or old.prism~=d.prism or old.vip~=d.vip or kind=="date" or kind=="setting" or kind=="vip") then open(page,true) end
+    if (page=="Gear" or page=="Atlas") and book and book.Header:FindFirstChild("Wallet") then book.Header.Wallet.Balance.Text=fmt(d.coins) end
+    for _,check in ipairs(prices) do check() end
     if kind=="lessonGear" then open("Gear") end
-    if not old or old.bag~=d.bag or old.pack~=d.pack or old.pocket~=d.pocket or old.satchel~=d.satchel then
+    if not old or old.bag~=d.bag or old.pack~=d.pack or old.storage~=d.storage or old.pocket~=d.pocket or old.satchel~=d.satchel then
         count.Text=d.bag.." / "..R.cap(d).." sparks"
         fill.BackgroundColor3=d.bag==R.cap(d) and gold or green
         K.tw(fill,.24,{Size=U(math.min(1,d.bag/R.cap(d)),0,1,0)})
         K.burst(bag)
     end
-    money.Text=fmt(d.coins)
-    pocketGems.Text=fmt(d.gems)
+    money.Text=short(d.coins)
+    pocketGems.Text=short(d.gems)
+    if old and old.coins~=d.coins then K.burst(money) end
+    if old and old.gems~=d.gems then K.burst(pocketGems) end
     if kind=="hit" or kind=="guard" or kind=="jump" then marked[d.world]=n end
     visibility()
-    if d.lesson then
+    if d.encounter then tipBox.Visible=false pending=nil end
+    if kind=="victory" then
+        bankUntil=clock+2.3
+        tip(msg,green,2.3,"Trophy")
+    elseif kind=="bulletin" or n=="announcement" then
+        announce(msg)
+    elseif d.lesson then
         if kind=="bank" then stepLabel.Text="3 / 3     +"..n.." COINS BANKED!" end
         if previousAlert and (kind=="lessonMiss" or kind=="warp" or not d.practiceAt) then
             if d.lesson==3 then K.color(plate,"rose") end
             previousAlert=false
         end
+    elseif kind=="skill" and page=="Skills" then
+        -- The new check mark and balance are already visible on the map.
+    elseif kind=="sale" or kind=="coat" then tip(msg,green,2,"Coin")
+    elseif kind=="paid" then
+        local reward=old and d.eggs>old.eggs and "Egg" or old and d.coins>old.coins and "Coin" or "Rewards"
+        tip(msg,green,2.6,reward)
     elseif kind=="gem" or kind=="milestone" then tip(msg,C("FF91F9"),1.35,"Gem")
     elseif kind=="gear" or kind=="upgrade" then tip(msg,green,2.2,"Skills")
     elseif kind=="node" then
@@ -776,7 +1063,8 @@ function UI.update(data,q,finish,kind,msg,n)
 end
 local function objective(key,text,theme)
     if goal.Text~=text or banner:GetAttribute("Tint")~=theme then
-        goal.Text=text K.picture(emblem,key) K.color(banner,theme)
+        goal.Text=text K.picture(emblem,key)
+        goal.TextColor3=theme=="rose" and C("FFA69D") or theme=="lime" and green or white
         banner:SetAttribute("Tint",theme)
         K.burst(banner)
     end
@@ -784,13 +1072,27 @@ end
 function UI.frame(t,dt,target)
     if not d then return end
     clock=clock+dt
-    Kit.step(dt,tip)
+    Kit.step(dt)
     animateReward()
     if pending and clock>=bankUntil then tip(pending,gold) pending=nil end
-    if tipBox.Visible and clock>=hideAt then tipBox.Visible=false end
+    if tipBox.Visible then
+        if clock>=hideAt then tipBox.Visible=false goalRoot.Visible=not R.feature(d)
+        else
+            local margin=compact and 9 or 16
+            tipBox.Position=U(.5,0,0,page and 5 or margin+(R.feature(d) and 79*tipBox.Fit.Scale or 0))
+        end
+    end
+    if not page and R.feature(d) then islandUI.frame(t) end
+    if notice.Visible then
+        local fade=K.reduced and 0 or math.clamp((clock-announceUntil+.5)*2,0,1)
+        for _,l in ipairs({sender,shadow,headline}) do l.TextTransparency=fade l.TextOutline.Transparency=fade end
+        badge.Icon.ImageTransparency=fade
+        halo.ImageTransparency=math.min(1,.29+fade+(K.reduced and 0 or .065*math.sin(clock*3)))
+        if clock>=announceUntil then notice.Visible=false end
+    end
     local avatar=root()
     local cam=workspace.CurrentCamera
-    local seeking=not page and (d.lesson==1 or d.lesson==2 or (d.lesson==3 and not d.practiceAt) or
+    local seeking=not page and not d.run and (d.lesson==1 or d.lesson==2 or (d.lesson==3 and not d.practiceAt) or
         (not d.lesson and (d.trial or (d.bag>0 and not d.hideGuide))))
     route.Visible=false
     if avatar and cam and target and seeking then
@@ -809,14 +1111,46 @@ function UI.frame(t,dt,target)
     end
     if preview and (not d.reduced or refreshAt==0) then ray(d.reduced and 0 or t) end
     if clock>=spinAt then
+        if page=="Skills" then SkillTree.step(clock) end
         spinAt=clock+.035
         K.rotate(book and glints or d.lesson and lessonRings or hudRings,clock)
-        if not K.reduced and hud.Visible then menu.ButtonBackground.BackgroundGradient.Rotation=clock*27%360 end
+        if not K.reduced and hud.Visible and ready.Visible then
+            ready.Rotation=5*math.sin(clock*3)
+        end
     end
     if clock<refreshAt then return end
     refreshAt=clock+.066
     if page=="Crew" then crew() end
-    if page then return end
+    if page or d.encounter then return end
+    if d.run then
+        local r=d.run
+        local def=R.routes[r.id]
+        pulse.Text=def[1] pulse.TextColor3=C(def[7])
+        local left=(r.id==6 and 25 or r.id<4 and d.pathfinder and 240 or 180)-(t-r.start)
+        manta.Text=r.id==5 and "Walk to a gate" or math.max(0,math.ceil(left)).."s left"
+        local msg=r.id==4 and (r.egg and "Return to the gold vault" or "Dodge guards • Steal an egg")
+            or r.id==5 and "Sky Fair  •  Six game gates" or r.id==6 and ("Jump the pulses  "..r.step.." / 5")
+            or "Jump "..r.step.." / "..def[2].."  •  +"..def[6].." XP"
+        if r.id==6 and root() then
+            local delta=root().Position-R.platform(6,0)
+            local wave,front=R.arenaWave(t-r.start)
+            local eta=(V(delta.X,delta.Z).Magnitude-front)/(12+wave)
+            if wave==r.step and eta>0 and eta<=.43 then
+                objective("Pulse","Jump now!","rose") return
+            end
+            if wave==r.step and eta>0 then manta.Text=string.format("Jump in %.1fs",eta) end
+        end
+        objective(r.id==4 and "Egg" or "Trials",msg,"mint")
+        return
+    end
+    local remaining=math.max(0,(d.cooldown or 0)-t)
+    power.Label.Text=d.port and "Training" or remaining>0 and (math.ceil(remaining).."s") or compact and ({"Slash","Phoenix","Eclipse"})[d.art] or R.arts[d.art][1]
+    K.afford(power,power.Icon,power.Label,remaining<=0 or d.port)
+    energy.Parent.Visible=remaining>0 and not d.port
+    energy.Size=U(math.clamp(1-remaining/(d.castDuration or 45),0,1),0,1,0)
+    local human=P.Character and P.Character:FindFirstChildOfClass("Humanoid")
+    health.Parent.Visible=human~=nil and human.Health<human.MaxHealth
+    if human then health.Size=U(human.Health/math.max(1,human.MaxHealth),0,1,0) end
     local h=root()
     local dist=h and V(h.Position.X-(d.world-1)*500,h.Position.Z).Magnitude or 0
     if d.lesson then
@@ -841,20 +1175,22 @@ function UI.frame(t,dt,target)
     if d.port then
         pulse.Text="Skyport"
         manta.Text=stamp.."  •  R"..d.r
-        if pulseBox:GetAttribute("Tint")~="blue" then K.color(pulseBox,"blue") pulseBox:SetAttribute("Tint","blue") end
+        pulse.TextColor3=white
         local pad=d.pad
         if pad then
             local rank,multi,rate,ok,paid=R.tier(d,pad)
             if ok then
                 objective("Training",R.Tracks[pad][1].."   •   +"..rate.." coins / 6s","lime")
-                pulse.Text=string.format("Training %gx",multi)
+                pulse.Text=string.format("Training %gx",multi*(d.trainingRush and 2 or 1))
                 manta.Text="Payout in "..math.max(0,math.ceil((d.nextTick or t)-t)).."s"
             else
-                objective("Lock",d.r<rank and ("Requires rebirth "..rank) or (R.Tracks[pad][1].." pass required"),"rose")
+                objective("Training",paid and (R.Tracks[pad][1].." pass required") or ("Rebirth "..rank.." to train"),"rose")
             end
+        elseif d.trainingUntil>t then objective("Training","2x training  •  Stand on a pad","lime")
         else objective("Skyport","Shops ahead  •  Stand on a pad","aqua") end
         return
     end
+    if R.feature(d) then return end
     local w=d.world
     local r=R.radius(t,w)
     local passed=marked[w]==math.floor(t/R.period(w))
@@ -862,8 +1198,11 @@ function UI.frame(t,dt,target)
     manta.Text=active and "2x coins   "..math.ceil(ending-t).."s" or "Manta   "..charge.." / "..R.Charge
     if not d.trial then
         local delta=math.max(0,math.floor(t-d.snapshot))
-        local lines={manta.Text,stamp.."   •   R"..d.r}
+        local lines={manta.Text,stamp.."   •   R"..d.r,"Mastery  "..R.rank(d)}
+        if d.eclipse then table.insert(lines,"Eclipse  •  "..math.ceil(d.eclipse-t).."s") end
         if d.rushUntil>t then table.insert(lines,"2x gems  "..math.ceil(d.rushUntil-t).."s") end
+        if d.trainingUntil>t then table.insert(lines,"2x training  "..math.ceil(d.trainingUntil-t).."s") end
+        if d.dew>delta then table.insert(lines,"Lucky dew  "..(d.dew-delta).."s") end
         if d.guard>0 then table.insert(lines,"Guard  x"..d.guard) end
         if d.boost>delta then table.insert(lines,"2x pay  "..(d.boost-delta).."s") end
         if d.magnet>delta then table.insert(lines,"Magnet  "..(d.magnet-delta).."s") end
@@ -873,8 +1212,8 @@ function UI.frame(t,dt,target)
     local warning=not d.trial and not passed and r>=-36 and r<0
     pulse.Text=d.trial and "Time trial" or passed and "Ring passed" or r<0 and "Ring in "..math.ceil(-r/12).."s" or dist<=R.Vault and "Safe!" or approaching and "Ring coming" or "Ring passed"
     if warning or approaching then
-        if pulseBox:GetAttribute("Tint")~="rose" then K.color(pulseBox,"rose") K.burst(pulseBox) pulseBox:SetAttribute("Tint","rose") end
-    elseif pulseBox:GetAttribute("Tint")~="violet" then K.color(pulseBox,"violet") pulseBox:SetAttribute("Tint","violet") end
+        pulse.TextColor3=C("FF958F")
+    else pulse.TextColor3=white end
     if d.trial then
         local tr=d.trial
         local sec=tr.start==0 and "Move to start" or math.max(0,math.ceil(R.TrialLimit-t+tr.start)).."s left"
@@ -883,9 +1222,9 @@ function UI.frame(t,dt,target)
     elseif d.bag>0 then
         objective("Cash",(d.bag==R.cap(d) and "Full! " or "").."Bank at center  +"..fmt(R.bank(d,active)),"mint")
     elseif d.unlocked<3 and d.coins>=R.prices[d.unlocked+1] then objective("Atlas","Atlas  •  Unlock "..R.names[d.unlocked+1],"amber")
-    elseif d.unlocked==3 and d.coins>=R.goal(d) then objective("Rebirth","Atlas  •  Rebirth ready","violet")
-    elseif d.total>=R.goalSparks(d.claims) then objective("Rewards","Menu  •  Claim milestone gems","pink")
-    elseif d.pet==0 and d.gems>=4 and d.pets[1]==0 then objective("Pets","Menu  •  Hatch your first pet","violet")
+    elseif d.unlocked==3 and d.coins>=R.goal(d) then objective("Rebirth","Rebirth ready","violet")
+    elseif d.total>=R.goalSparks(d.claims) then objective("Rewards","Progress  •  Gems ready","pink")
+    elseif d.pet==0 and d.wild>0 then objective("Pets","Pets  •  Open a Wild Egg","violet")
     else objective("Spark",d.total<6 and "Collect more crystals" or "Gold gives 2 sparks","blue") end
 end
 return UI

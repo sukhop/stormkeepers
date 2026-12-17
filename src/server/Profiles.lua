@@ -7,7 +7,9 @@ local function integer(n,lo,hi)
     return type(n)=="number" and n==n and n>=lo and n<=hi and math.floor(n)==n
 end
 local function sanitize(src)
-    if src==nil then src={coins=0,r=0,pack=0,speed=0,unlocked=1,total=0,day=0} end
+    if src==nil then
+        src={coins=25,r=0,pack=0,speed=0,unlocked=1,total=0,day=0,pet=1,pets={1,0,0,0,0,0}}
+    end
     if type(src)~="table" or (src.version~=nil and src.version~=1 and src.version~=2) then return end
     local a={version=2}
     for _,k in ipairs({"coins","r","pack","speed","unlocked","total","day"}) do
@@ -19,7 +21,12 @@ local function sanitize(src)
     if not integer(a.discovered,1,3) then return end
     a.trail=src.trail or 0
     if not integer(a.trail,0,4) then return end
+    if src.wins~=nil and type(src.wins)~="table" then return end
+    a.wins={}
     for i=1,3 do
+        local wins=src.wins and src.wins[i] or 0
+        if not integer(wins,0,9007199254740991) then return end
+        a.wins[i]=wins
         local b=src["best"..i]
         if b then
             if type(b)~="table" or not integer(b.day,0,10000000) or type(b.splits)~="table" or #b.splits~=8 then return end
@@ -33,7 +40,12 @@ local function sanitize(src)
             a["best"..i]=cp
         end
     end
-    for _,k in ipairs({"gems","claims","sessions","pocket","pull","crest","pet"}) do
+    for _,k in ipairs({"banking","reach","storage","drill","prospect","refresh","jumpGain"}) do
+        local n=src[k] or 0
+        if not integer(n,0,5) then return end
+        a[k]=n
+    end
+    for _,k in ipairs({"gems","eggs","claims","sessions","pocket","pull","crest","pet"}) do
         local n=src[k] or 0
         local hi=(k=="pet" and 6 or (k=="pocket" or k=="pull" or k=="crest") and 3 or 9007199254740991)
         if not integer(n,0,hi) then return end
@@ -46,16 +58,37 @@ local function sanitize(src)
         if not integer(n,0,10) then return end
         a.pets[i]=n
     end
+    -- Collection levels include each species' merged copies. No parallel inventory to migrate.
+    a.nectar=src.nectar or 0 a.coinHatches=src.coinHatches or 0
+    a.coats=src.coats or 0 a.coat=src.coat or 0
+    if not integer(a.nectar,0,9007199254740991) or not integer(a.coinHatches,0,9007199254740991)
+        or not integer(a.coats,0,31) or not integer(a.coat,0,5) then return end
+    if a.coat>0 and not bit32.btest(a.coats,2^(a.coat-1)) then return end
+    -- Migrate old companions as Classic. Existing balances and levels are unchanged.
+    if src.forms~=nil and type(src.forms)~="table" then return end
+    a.forms={}
+    for i=1,6 do
+        local bits=src.forms and src.forms[i] or (a.pets[i]>0 and 1 or 0)
+        if not integer(bits,0,15) then return end
+        a.forms[i]=bits
+    end
+    for _,key in ipairs({"dynamo","lens","bracer","focus","xp","wild","art","clears","heists","tips"}) do
+        local default=key=="xp" and (a.total+2*a.sessions) or key=="wild" and 3 or key=="art" and 1 or 0
+        local high=(key=="dynamo" or key=="lens" or key=="bracer" or key=="focus") and 25 or key=="art" and 3 or 9007199254740991
+        local n=src[key] or default
+        if not integer(n,key=="art" and 1 or 0,high) then return end
+        a[key]=n
+    end
     if a.pet>0 and a.pets[a.pet]==0 then a.pet=0 end
     a.prism=src.prism==true
     if not (a.trail==4 and a.prism) and not a["best"..a.trail] then a.trail=0 end
     for _,k in ipairs({"reduced","hidePets","hideGuide","found","summoned"}) do a[k]=src[k]==true end
-    for _,k in ipairs({"guard","boost","magnet","spins","playDay","seconds","timeMask","bonusDay","todayBank","spinClock","dailyMask","giftWeek"}) do
+    for _,k in ipairs({"guard","boost","magnet","dew","spins","playDay","seconds","timeMask","bonusDay","todayBank","spinClock","dailyMask","giftWeek"}) do
         local n=src[k] or 0
         if not integer(n,0,9007199254740991) then return end
         a[k]=n
     end
-    -- Receipt keys are kept server-side, written atomically with their coins.
+    -- Receipt keys are kept server-side, written atomically with all pack rewards.
     if src.receipts~=nil and type(src.receipts)~="table" then return end
     a.receipts={}
     for receipt,paid in pairs(src.receipts or {}) do

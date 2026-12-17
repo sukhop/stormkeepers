@@ -196,6 +196,24 @@
         <ProtectedString name="Source"/>
       </Properties>
     </Item>
+    <Item class="ModuleScript" referent="RBX70001">
+      <Properties>
+        <string name="Name">AdminPanel</string>
+        <ProtectedString name="Source"/>
+      </Properties>
+    </Item>
+    <Item class="ModuleScript" referent="RBX70002">
+      <Properties>
+        <string name="Name">TrainingCourt</string>
+        <ProtectedString name="Source"/>
+      </Properties>
+    </Item>
+    <Item class="ModuleScript" referent="RBX70003">
+      <Properties>
+        <string name="Name">SkillTree</string>
+        <ProtectedString name="Source"/>
+      </Properties>
+    </Item>
     <Item class="StringValue" referent="RBX37255">
       <Properties>
         <string name="Name">Release</string>

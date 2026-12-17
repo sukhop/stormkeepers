@@ -12,8 +12,17 @@
       "Interface": {
         "$path": "src/shared/Interface.lua"
       },
+      "AdminPanel": {
+        "$path": "src/shared/AdminPanel.lua"
+      },
+      "TrainingCourt": {
+        "$path": "src/shared/TrainingCourt.lua"
+      },
       "SkyHUD": {
         "$path": "src/shared/SkyHUD.lua"
+      },
+      "SkillTree": {
+        "$path": "src/shared/SkillTree.lua"
       },
       "Skin": {
         "$path": "src/shared/Skin.lua"
